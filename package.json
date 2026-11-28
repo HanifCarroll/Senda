@@ -43,6 +43,7 @@
     "test:workflow": "node scripts/test-complex-workflow.js",
     "test:cloudflare": "node scripts/test-cloudflare-workflow.js",
     "test:cloudflare:browser": "node scripts/test-cloudflare-browser.js",
+    "atlas:capture": "bash atlas/capture.sh",
     "check": "node scripts/check-project.js",
     "demo": "node scripts/demo.js",
     "start": "node bin/senda.js",
@@ -97,6 +98,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@babel/parser": "7.29.11",
     "@cloudflare/vite-plugin": "1.65.0",
     "@jazzer.js/core": "4.0.0",
     "@modelcontextprotocol/client": "2.4.0",
