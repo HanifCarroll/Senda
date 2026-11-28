@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { scenes, sceneIds } from '../tests/atlas/scenes.mjs';
-import { fullPageClip } from '../tests/atlas/screenshot.mjs';
+import { assertProofInImage, fullPageClip, keepStickiesInFlow } from '../tests/atlas/screenshot.mjs';
 
 const root = new URL('../', import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('atlas/atlas.json', root), 'utf8'));
@@ -121,11 +121,15 @@ test('Atlas tracks fixture inputs and the files that produce the visible state',
   assert.ok(sourcesFor('source-passage').includes('src/core/discovery.js'));
   assert.deepEqual(sourcesFor('sign-in-pro'), sourcesFor('sign-in'), 'The Pro entry displays the same sign-in form');
   const fixtureDir = 'examples/complex-onboarding/';
-  const proposals = fixtureDir + 'proposals.js';
-  const inputs = readdirSync(new URL(fixtureDir, root), { encoding: 'utf8' }).filter(file => file.endsWith('.txt'));
-  assert.ok(sourcesFor('as-is-draft').includes(proposals));
-  for (const { id, sources } of manifest.states.filter(state => state.sources.includes(proposals))) {
-    for (const input of inputs) assert.ok(sources.includes(fixtureDir + input), `${id}: missing fixture input ${input}`);
+  const fixtureSources = id => sourcesFor(id).filter(path => path.startsWith(fixtureDir));
+  assert.deepEqual(fixtureSources('project-new-filled'), [fixtureDir + 'transcript.txt']);
+  assert.deepEqual(fixtureSources('agent-conversation'), []);
+  const expected = ['proposals.js', ...readdirSync(new URL(fixtureDir, root), { encoding: 'utf8' }).filter(file => file.endsWith('.txt'))];
+  const withoutRevision = new Set(['project-loading', 'to-be-empty', 'export-unavailable']);
+  for (const { id, area } of manifest.states) {
+    if (area !== 'diagrams' || withoutRevision.has(id)) continue;
+    const sources = fixtureSources(id);
+    for (const file of expected) assert.ok(sources.includes(fixtureDir + file), `${id}: missing fixture input ${file}`);
   }
 });
 
@@ -136,6 +140,44 @@ test('an anchor starts a full-length capture at that section on laptop and phone
     assert.deepEqual(fullPageClip({ ...page, height: 24_000 }, width, scale), { x: 0, y: 6_000, width, height: 16_384 / scale });
     assert.equal(fullPageClip({ width, height: 2_000, top: 0 }, width, scale), undefined);
   }
+});
+
+test('full-page captures keep sticky elements in flow until the capture finishes', () => {
+  function mockElement(position, inline) {
+    const overrides = [];
+    return {
+      position, inline, overrides,
+      getAttribute() { return this.inline; },
+      setAttribute(name, value) { this.inline = value; },
+      removeAttribute() { this.inline = null; },
+      style: { setProperty(...args) { overrides.push(args); } },
+    };
+  }
+  const header = mockElement('sticky', 'top: 0; color: red;');
+  const composer = mockElement('sticky', null);
+  const dialog = mockElement('fixed', null);
+  const doc = {
+    querySelectorAll: () => [header, composer, dialog],
+    defaultView: { getComputedStyle: element => ({ position: element.position }) },
+  };
+  const restore = keepStickiesInFlow(/** @type {Document} */ (/** @type {unknown} */ (doc)));
+  const expected = [['position', 'relative', 'important'], ['inset', 'auto', 'important']];
+  assert.deepEqual(header.overrides, expected);
+  assert.deepEqual(composer.overrides, expected);
+  assert.deepEqual(dialog.overrides, []);
+  header.inline = composer.inline = 'capture override';
+  restore();
+  assert.equal(header.inline, 'top: 0; color: red;');
+  assert.equal(composer.inline, null);
+});
+
+test('image proofs reject content outside the saved crop or covered by an overlay', () => {
+  const image = { left: 0, top: 500, right: 390, bottom: 1_500 };
+  const reply = { left: 20, top: 950, right: 370, bottom: 1_100 };
+  assert.doesNotThrow(() => assertProofInImage(image, { proof: reply, overlays: [] }));
+  assert.throws(() => assertProofInImage({ ...image, bottom: 1_000 }, { proof: reply, overlays: [] }), /outside the saved image/);
+  const composer = { left: 0, top: 1_050, right: 390, bottom: 1_500 };
+  assert.throws(() => assertProofInImage(image, { proof: reply, overlays: [composer] }), /covered by sticky or fixed UI/);
 });
 
 test('every web route appears in the Atlas map or supports a mapped state', () => {

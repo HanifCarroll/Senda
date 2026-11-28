@@ -16,7 +16,7 @@ const macChrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 function failure(label, error) {
   // Playwright errors can contain URLs, including single-use links. Report only
   // the checkpoint, error class, and local source line, never the call log.
-  const line = error.stack?.match(/\b(scenes|browser)\.mjs:(\d+):\d+/);
+  const line = error.stack?.match(/\b(scenes|browser|screenshot)\.mjs:(\d+):\d+/);
   const kind = error.name === 'TimeoutError' ? 'timed out' : error.name === 'AssertionError' ? 'assertion failed' : 'failed';
   return `${label} ${kind}${line ? ` (${line[1]}.mjs:${line[2]})` : ''}`;
 }

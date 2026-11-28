@@ -130,17 +130,17 @@ async function* projects(options) {
   assert.ok(new URL(p.url()).searchParams.has('code'));
   await go('/app');
 
-  const { proposals, texts } = await onboardingProposals();
   await b('New project').click();
   yield shot('project-new', h('New project'), overlay);
   assert.ok(await b('Create project').isDisabled());
   await p.locator('#initial-file').setInputFiles({ name: 'unreadable.docx', mimeType: 'application/octet-stream', buffer: Buffer.from('not a Word file') });
   yield shot('project-import-error', t(/This Word file could not be read/), overlay);
-  await p.locator('#initial-file').setInputFiles({ name: 'brightline-onboarding.txt', mimeType: 'text/plain', buffer: Buffer.from(texts.Source_Transcript) });
+  const transcript = await readFile(new URL('../../examples/complex-onboarding/transcript.txt', import.meta.url), 'utf8');
+  await p.locator('#initial-file').setInputFiles({ name: 'brightline-onboarding.txt', mimeType: 'text/plain', buffer: Buffer.from(transcript) });
   await p.waitForFunction(text => {
     const input = document.getElementById('transcript');
     return input instanceof HTMLTextAreaElement && input.value === text;
-  }, texts.Source_Transcript);
+  }, transcript);
   await t('Optional details').click();
   await field('Process name').fill(name);
   await field('What do you want to understand?').fill('How a signed order becomes a ready-to-start project');
@@ -152,7 +152,8 @@ async function* projects(options) {
   const projectRoute = `/app/projects/${project.id}`;
   yield shot('project-awaiting-draft', t('1 saved source. The diagram will appear here when your agent saves a revision.'));
   const [source] = await get(`/api/projects/${project.id}/sources`);
-  assert.equal(source.text, texts.Source_Transcript);
+  assert.equal(source.text, transcript);
+  const { proposals } = await onboardingProposals();
   async function apply(proposal) {
     const models = await get(`/api/projects/${project.id}/models`);
     await post(`/api/projects/${project.id}`, { ...JSON.parse(JSON.stringify(proposal).replaceAll('Source_Transcript', source.id)), expectedRevision: models.asIs.revision });
@@ -306,7 +307,8 @@ async function* projects(options) {
   await go('/app/agent');
   yield shot('agent-start', field('Your transcript or process notes'));
   await go(`/app/agent?chat=${chatId}`);
-  yield shot('agent-conversation', t(/The Finance subprocess now has/));
+  const savedReply = t(/I saved To-be revision 2\. The Finance subprocess now has/);
+  yield shot('agent-conversation', savedReply, { requireInImage: [savedReply, link('Open diagram')] });
 
 }
 
@@ -352,7 +354,7 @@ export const scenes = [marketing, publicPages, projects, billing];
 // Parse the generator without running its browser actions. Comments, strings,
 // and yields inside a nested generator do not declare checkpoints in this scene.
 export function sceneIds(scene) {
-  const fn = parseExpression(scene.toString(), { attachComment: false });
+  const fn = parseExpression(scene.toString(), { attachComment: false, sourceType: 'module' });
   assert.ok(fn.type === 'FunctionExpression' && fn.async && fn.generator);
   const ids = [];
   function visit(node) {
