@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { scenes, sceneIds } from '../tests/atlas/scenes.mjs';
+import { fullPageClip } from '../tests/atlas/screenshot.mjs';
 
 const root = new URL('../', import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('atlas/atlas.json', root), 'utf8'));
@@ -19,7 +20,16 @@ function idsOf(rows) {
   return ids;
 }
 
-test('Atlas manifest follows the app contract', () => {
+function rejectCaptureFields(value, path = 'atlas') {
+  if (!value || typeof value !== 'object') return;
+  assert.ok(!Object.hasOwn(value, 'capture'), `${path}.capture: capture metadata belongs to Atlas`);
+  for (const [key, child] of Object.entries(value)) {
+    rejectCaptureFields(child, `${path}.${key}`);
+  }
+}
+
+function validateManifest(manifest) {
+  rejectCaptureFields(manifest);
   assert.equal(manifest.version, 1);
   assert.deepEqual(manifest.app, { id: 'senda', name: 'Senda' });
   assert.ok(manifest.areas.length <= 100 && manifest.states.length <= 500 && manifest.flows.length <= 100);
@@ -27,11 +37,11 @@ test('Atlas manifest follows the app contract', () => {
   const ids = idsOf(manifest.states);
   idsOf(manifest.flows);
   for (const state of manifest.states) {
-    const { id, viewport, area, image, phone, sources } = state;
+    const { id, title, viewport, area, image, phone, sources } = state;
+    assert.ok(typeof title === 'string' && title.trim(), `${id}: missing title`);
     assert.ok(areas.has(area), `${id}: unknown area ${area}`);
     assert.ok(['desktop', 'phone'].includes(viewport), `${id}: unknown viewport ${viewport}`);
     assert.equal(image, `shots/${viewport}/${id}.png`);
-    assert.ok(!Object.hasOwn(state, 'capture'), `${id}: capture metadata belongs to Atlas`);
     if (Object.hasOwn(state, 'phone')) {
       assert.equal(viewport, 'desktop', `${id}: dual states must start with desktop`);
       assert.deepEqual(phone, { image: `shots/phone/${id}.png` });
@@ -59,12 +69,73 @@ test('Atlas manifest follows the app contract', () => {
     }
     for (const { kind } of branches) assert.ok(['alt', 'empty', 'error'].includes(kind), `${id}: unknown branch kind ${kind}`);
   }
+}
+
+function validateCheckpoints(states, captureScenes) {
+  const checkpoints = captureScenes.flatMap(sceneIds);
+  const ids = new Set(checkpoints);
+  assert.equal(ids.size, checkpoints.length, 'Duplicate Atlas checkpoints');
+  const expected = idsOf(states);
+  for (const id of expected) assert.ok(ids.has(id), `${id}: no browser checkpoint`);
+  assert.deepEqual(ids, expected);
+}
+
+test('Atlas manifest follows the app contract', () => validateManifest(manifest));
+
+test('Atlas rejects states with missing or blank titles', () => {
+  for (const title of [undefined, '', '   ']) {
+    const invalid = structuredClone(manifest);
+    if (title === undefined) delete invalid.states[0].title;
+    else invalid.states[0].title = title;
+    assert.throws(() => validateManifest(invalid), /home: missing title/);
+  }
+});
+
+test('Atlas rejects capture metadata anywhere in the manifest', () => {
+  for (const select of [m => m, m => m.states[0], m => m.states[0].phone, m => m.flows[0], m => m.flows[0].steps[0]]) {
+    const invalid = structuredClone(manifest);
+    select(invalid).capture = {};
+    assert.throws(() => validateManifest(invalid), /capture metadata belongs to Atlas/);
+  }
 });
 
 test('every Atlas state has exactly one browser checkpoint and vice versa', () => {
-  const checkpoints = scenes.flatMap(sceneIds);
-  assert.equal(new Set(checkpoints).size, checkpoints.length, 'Duplicate Atlas checkpoints');
-  assert.deepEqual(new Set(checkpoints), idsOf(manifest.states));
+  validateCheckpoints(manifest.states, scenes);
+});
+
+test('a checkpoint named only in a comment does not satisfy the manifest', () => {
+  const shot = (id, proof) => ({ id, proof });
+  async function* commented() {
+    yield shot('kept', null);
+    // yield shot('line-comment', null);
+    /* yield shot('block-comment', null); */
+  }
+  for (const id of ['line-comment', 'block-comment']) {
+    assert.throws(() => validateCheckpoints([{ id: 'kept' }, { id }], [commented]), { message: `${id}: no browser checkpoint` });
+  }
+});
+
+test('Atlas tracks fixture inputs and the files that produce the visible state', () => {
+  const sourcesFor = id => manifest.states.find(state => state.id === id).sources;
+  assert.ok(sourcesFor('walkthrough').includes('src/core/review-state.js'));
+  assert.ok(sourcesFor('source-passage').includes('src/core/discovery.js'));
+  assert.deepEqual(sourcesFor('sign-in-pro'), sourcesFor('sign-in'), 'The Pro entry displays the same sign-in form');
+  const fixtureDir = 'examples/complex-onboarding/';
+  const proposals = fixtureDir + 'proposals.js';
+  const inputs = readdirSync(new URL(fixtureDir, root), { encoding: 'utf8' }).filter(file => file.endsWith('.txt'));
+  assert.ok(sourcesFor('as-is-draft').includes(proposals));
+  for (const { id, sources } of manifest.states.filter(state => state.sources.includes(proposals))) {
+    for (const input of inputs) assert.ok(sources.includes(fixtureDir + input), `${id}: missing fixture input ${input}`);
+  }
+});
+
+test('an anchor starts a full-length capture at that section on laptop and phone', () => {
+  for (const [width, scale] of [[1440, 1], [390, 2]]) {
+    const page = { width, height: 10_000, top: 6_000 };
+    assert.deepEqual(fullPageClip(page, width, scale), { x: 0, y: 6_000, width, height: 4_000 });
+    assert.deepEqual(fullPageClip({ ...page, height: 24_000 }, width, scale), { x: 0, y: 6_000, width, height: 16_384 / scale });
+    assert.equal(fullPageClip({ width, height: 2_000, top: 0 }, width, scale), undefined);
+  }
 });
 
 test('every web route appears in the Atlas map or supports a mapped state', () => {

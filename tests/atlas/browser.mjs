@@ -1,44 +1,17 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { rm } from 'node:fs/promises';
+import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { getPlatformProxy } from 'wrangler';
 import { scenes, sceneIds } from './scenes.mjs';
+import { screenshot } from './screenshot.mjs';
 
 const viewports = {
   desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
   phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
 };
-const maxPixels = 16_384;
 const macChrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-
-async function screenshot(page, file, viewportOnly, { viewport, deviceScaleFactor }) {
-  const fullPage = !viewportOnly;
-  const size = await page.evaluate(async fullPage => {
-    if (fullPage) window.scrollTo({ top: 0, behavior: 'instant' });
-    const images = Array.from(document.images).filter(img => img.getClientRects().length && (img.currentSrc || img.src));
-    for (const img of images) img.loading = 'eager';
-    let timer;
-    try {
-      await Promise.race([
-        Promise.all([document.fonts.ready, ...images.map(img => img.decode())]),
-        new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Assets did not finish loading')), 15_000); }),
-      ]);
-    } finally { clearTimeout(timer); }
-    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    const root = document.documentElement;
-    return { width: Math.max(root.scrollWidth, document.body.scrollWidth), height: Math.max(root.scrollHeight, document.body.scrollHeight) };
-  }, fullPage);
-  const cap = Math.floor(maxPixels / deviceScaleFactor);
-  const clip = fullPage && (size.height > cap || size.width > viewport.width)
-    ? { x: 0, y: 0, width: viewport.width, height: Math.min(size.height, cap) } : undefined;
-  const png = await page.screenshot({ fullPage, clip, animations: 'disabled', caret: 'hide' });
-  assert.equal(png.readUInt32BE(16), viewport.width * deviceScaleFactor, 'Unexpected screenshot width');
-  assert.ok(png.readUInt32BE(20) <= maxPixels && png.length <= 25 * 1024 * 1024, 'Screenshot exceeds Atlas limits');
-  await mkdir(dirname(file), { recursive: true });
-  await writeFile(file, png);
-}
 
 function failure(label, error) {
   // Playwright errors can contain URLs, including single-use links. Report only
@@ -70,7 +43,7 @@ async function replay({ browser, mode, scene, pending, base, out, readMail, fail
       try {
         await step.proof.waitFor({ state: 'visible' });
         if (step.scroll) await step.scroll.evaluate(el => el.scrollIntoView({ block: 'center' }));
-        await screenshot(step.proof.page(), join(out, pending.get(step.id)), step.viewportOnly, viewports[mode]);
+        await screenshot(step.proof.page(), join(out, pending.get(step.id)), step, viewports[mode]);
         await step.verify?.();
         pending.delete(step.id);
         failures.delete(step.id);
@@ -110,13 +83,14 @@ export async function captureStates({ app, base, out, scratch, state, states, si
       return (await entry.json()).text;
     };
     const reasons = new Map(states.map(({ id }) => [id, []]));
+    const checkpoints = scenes.map(scene => ({ scene, ids: sceneIds(scene) }));
+    const mapped = new Set(checkpoints.flatMap(({ ids }) => ids));
     for (const mode of Object.keys(viewports)) {
       const files = new Map(states.flatMap(state => {
         const image = state.viewport === mode ? state.image : mode === 'phone' && state.phone?.image;
         return image ? [[state.id, image]] : [];
       }));
-      for (const scene of scenes) {
-        const ids = sceneIds(scene);
+      for (const { scene, ids } of checkpoints) {
         const pending = new Map(ids.filter(id => files.has(id)).map(id => [id, files.get(id)]));
         if (!pending.size) continue;
         let failures;
@@ -127,7 +101,6 @@ export async function captureStates({ app, base, out, scratch, state, states, si
         }
         for (const id of pending.keys()) reasons.get(id).push(failures.get(id) ?? `${mode} checkpoint not reached`);
       }
-      const mapped = new Set(scenes.flatMap(sceneIds));
       for (const id of files.keys()) if (!mapped.has(id)) reasons.get(id).push(`${mode} capture step missing`);
     }
     for (const { id, image, phone } of states) {

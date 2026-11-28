@@ -1,5 +1,5 @@
 import { execFileSync, spawn } from 'node:child_process';
-import { cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -95,12 +95,6 @@ async function capture(commit, out, states) {
     await mkdir(app);
     await run('Git archive', 'git', ['archive', '--output', archive, commit], {}, 30_000);
     await run('Unpack source', 'tar', ['-xf', archive], options, 30_000);
-    // A restricted guest can use its preseeded npm packages without writing to
-    // the shared cache. Copy package blobs only, not npm config or credentials.
-    if (process.env.NPM_CONFIG_CACHE) {
-      try { await cp(join(process.env.NPM_CONFIG_CACHE, '_cacache'), join(scratch, '.npm', '_cacache'), { recursive: true }); }
-      catch (error) { if (error.code !== 'ENOENT') throw error; }
-    }
     await run('npm ci', 'npm', ['ci', '--ignore-scripts', '--no-audit', '--no-fund', '--prefer-offline'], options, 180_000);
     await run('Worker build', 'npm', ['run', 'build:cloudflare'], options, 180_000);
     const wrangler = join(app, 'node_modules', 'wrangler', 'bin', 'wrangler.js');

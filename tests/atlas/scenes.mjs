@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
+import { parseExpression } from '@babel/parser';
 import { BpmnModdle } from 'bpmn-moddle';
 import { onboardingProposals } from '../../examples/complex-onboarding/proposals.js';
 import { hash } from '../../src/core/hash.js';
@@ -313,7 +314,7 @@ async function* billing(options) {
   const { p, b, t, h, link, field, go, sendLink } = await controls(options);
   const { base } = options;
   await go('/pricing');
-  yield shot('pricing', link(/Choose Pro/));
+  yield shot('pricing', link(/Choose Pro/), { startAt: '#pricing' });
   await link(/Choose Pro/).click();
   await p.waitForURL(base + '/sign-in?plan=pro');
   yield shot('sign-in-pro', b('Sign in with Google'));
@@ -348,11 +349,23 @@ async function* billing(options) {
 
 export const scenes = [marketing, publicPages, projects, billing];
 
-// The Node test and the selective runner use the same literal checkpoint IDs.
-// Keep the IDs on the yields, not in a second list that could drift.
+// Parse the generator without running its browser actions. Comments, strings,
+// and yields inside a nested generator do not declare checkpoints in this scene.
 export function sceneIds(scene) {
-  return [...scene.toString().matchAll(/\byield shot\(([^,\n]+),/g)].map(([, literal]) => {
-    assert.match(literal, /^'[a-z][a-z0-9]*(?:-[a-z0-9]+)*'$/);
-    return literal.slice(1, -1);
-  });
+  const fn = parseExpression(scene.toString(), { attachComment: false });
+  assert.ok(fn.type === 'FunctionExpression' && fn.async && fn.generator);
+  const ids = [];
+  function visit(node) {
+    if (!node || typeof node !== 'object') return;
+    if (node.type === 'FunctionDeclaration' || node.type?.endsWith('FunctionExpression') || node.type?.endsWith('Method')) return;
+    const call = node.type === 'YieldExpression' && !node.delegate && node.argument;
+    if (call?.type === 'CallExpression' && call.callee.type === 'Identifier' && call.callee.name === 'shot') {
+      const id = call.arguments[0];
+      assert.ok(id?.type === 'StringLiteral', 'Atlas checkpoint IDs must be string literals');
+      ids.push(id.value);
+    }
+    for (const child of Object.values(node)) visit(child);
+  }
+  visit(fn.body);
+  return ids;
 }
