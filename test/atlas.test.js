@@ -122,7 +122,9 @@ test('Atlas tracks fixture inputs and the files that produce the visible state',
   assert.deepEqual(sourcesFor('sign-in-pro'), sourcesFor('sign-in'), 'The Pro entry displays the same sign-in form');
   const fixtureDir = 'examples/complex-onboarding/';
   const fixtureSources = id => sourcesFor(id).filter(path => path.startsWith(fixtureDir));
-  assert.deepEqual(fixtureSources('project-new-filled'), [fixtureDir + 'transcript.txt']);
+  for (const id of ['project-new-filled', 'project-awaiting-draft']) {
+    assert.deepEqual(fixtureSources(id), [fixtureDir + 'transcript.txt'], `${id}: only the transcript is used before the first revision`);
+  }
   assert.deepEqual(fixtureSources('agent-conversation'), []);
   const expected = ['proposals.js', ...readdirSync(new URL(fixtureDir, root), { encoding: 'utf8' }).filter(file => file.endsWith('.txt'))];
   const withoutRevision = new Set(['project-loading', 'to-be-empty', 'export-unavailable']);

@@ -842,11 +842,6 @@
       "sources": [
         "atlas/capture.sh",
         "branding/artwork.js",
-        "examples/complex-onboarding/historical-checklist.txt",
-        "examples/complex-onboarding/proposals.js",
-        "examples/complex-onboarding/round-1.txt",
-        "examples/complex-onboarding/round-2.txt",
-        "examples/complex-onboarding/round-3.txt",
         "examples/complex-onboarding/transcript.txt",
         "package-lock.json",
         "package.json",
