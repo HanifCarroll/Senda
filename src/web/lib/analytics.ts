@@ -43,19 +43,36 @@ export function redactSendaUrl(value: string): string {
   }
 }
 
+const SENDA_PROJECT_PATH_RE = /((?:\/|%2f)app(?:\/|%2f)(?:projects|download)(?:\/|%2f))[^/?#&]+/gi;
+
+function redactSendaString(value: string): string {
+  if (value.startsWith("http://") || value.startsWith("https://")) {
+    return redactSendaUrl(value);
+  }
+  return value.replace(SENDA_PROJECT_PATH_RE, "$1:project");
+}
+
+function sanitizeValue(value: unknown): unknown {
+  if (typeof value === "string") return redactSendaString(value);
+  if (Array.isArray(value)) return value.map(sanitizeValue);
+  if (value && typeof value === "object" && Object.getPrototypeOf(value) === Object.prototype) {
+    return sanitizeReferrers(value as Record<string, unknown>);
+  }
+  return value;
+}
+
 export function sanitizeReferrers(
   record?: Record<string, unknown>,
 ): Record<string, unknown> | undefined {
   if (!record) return record;
-  const next = { ...record };
-  for (const key of REFERRER_KEYS) {
-    if (key in next) {
-      next[key] = toOriginOnly(next[key]);
-    }
-  }
-  for (const key of URL_KEYS) {
-    if (typeof next[key] === "string") {
-      next[key] = redactSendaUrl(next[key] as string);
+  const next: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(record)) {
+    if ((REFERRER_KEYS as readonly string[]).includes(key)) {
+      next[key] = toOriginOnly(value);
+    } else if ((URL_KEYS as readonly string[]).includes(key) && typeof value === "string") {
+      next[key] = redactSendaUrl(value);
+    } else {
+      next[key] = sanitizeValue(value);
     }
   }
   return next;
