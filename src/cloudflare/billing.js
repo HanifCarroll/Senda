@@ -31,13 +31,14 @@ export function billingConfig(env) {
 }
 
 export class CloudBilling {
-  constructor(env, origin, { client } = {}) {
+  constructor(env, origin, { client, analytics = null } = {}) {
     this.env = env;
     this.db = env.DB;
     this.origin = origin;
     this.config = billingConfig(env);
     this.stripe = client || (this.config.configured ? createStripeClient(env.STRIPE_SECRET_KEY) : null);
     this.operations = new OperationalAlerts(env);
+    this.analytics = analytics;
   }
   requireConfigured() {
     requireThat(this.config.configured, 'BILLING_UNAVAILABLE', 'Paid plans are not available yet. You can keep using your connected agent.');

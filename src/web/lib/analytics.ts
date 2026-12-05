@@ -18,12 +18,29 @@ export function toOriginOnly(value: unknown): unknown {
   }
 }
 
+const ALLOWED_QUERY_PARAMS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
+const URL_KEYS = ["$current_url", "$session_entry_url", "url"] as const;
+
 export function redactSendaPathname(pathname: string): string {
   const parts = pathname.split("/");
   if (parts[1] === "app" && (parts[2] === "projects" || parts[2] === "download") && parts[3]) {
     parts[3] = ":project";
   }
   return parts.join("/");
+}
+
+export function redactSendaUrl(value: string): string {
+  try {
+    const parsed = new URL(value);
+    const clean = new URL(redactSendaPathname(parsed.pathname), parsed.origin);
+    for (const key of ALLOWED_QUERY_PARAMS) {
+      const param = parsed.searchParams.get(key);
+      if (param) clean.searchParams.set(key, param);
+    }
+    return clean.href;
+  } catch {
+    return redactSendaPathname(value);
+  }
 }
 
 export function sanitizeReferrers(
@@ -34,6 +51,11 @@ export function sanitizeReferrers(
   for (const key of REFERRER_KEYS) {
     if (key in next) {
       next[key] = toOriginOnly(next[key]);
+    }
+  }
+  for (const key of URL_KEYS) {
+    if (typeof next[key] === "string") {
+      next[key] = redactSendaUrl(next[key] as string);
     }
   }
   return next;
@@ -109,6 +131,7 @@ export function initSendaAnalytics(token?: string): void {
     save_referrer: true,
     save_campaign_params: true,
     respect_dnt: true,
+    get_current_url: () => redactSendaUrl(window.location.href),
     before_send: sanitizeCaptureEvent,
   });
 }

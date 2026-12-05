@@ -5,6 +5,7 @@ const STRIPPED_REQUEST_HEADERS = new Set([
   "cookie",
   "host",
   "origin",
+  "referer",
   "x-forwarded-host",
 ]);
 const POSTHOG_CAPTURE_URL = "https://us.i.posthog.com/capture/";

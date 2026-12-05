@@ -12,7 +12,7 @@ function Privacy() {
       <a href="/" aria-label="Senda home" className="w-fit"><Brand className="h-10" /></a>
       <header className="space-y-3">
         <h1 className="text-3xl font-semibold tracking-tight">Privacy</h1>
-        <p className="text-sm text-muted-foreground">Updated 31 October 2026</p>
+        <p className="text-sm text-muted-foreground">Updated 5 December 2026</p>
         <p className="leading-relaxed">
           Senda is operated by HC Studio LLC, with support from Hanif Carroll. It stores process transcripts, supporting evidence,
           and separate As-is and To-be diagrams so you can review and revise them with your own agent.
@@ -75,11 +75,15 @@ function Privacy() {
         </p>
         <p className="leading-relaxed">
           Senda uses cookies to keep you signed in and complete authentication. It does not use
-          advertising cookies, session recording, or cross-site trackers. To understand public page
-          visits and product onboarding milestones, Senda uses cookieless PostHog analytics (proxied
-          through this domain, respecting Do Not Track and Global Privacy Control) and Cloudflare
-          Web Analytics. Project titles, transcripts, diagrams, and agent messages are never sent
-          to analytics.
+          advertising cookies, session recording, or cross-site trackers. To understand page visits
+          and product usage in the browser, Senda uses cookieless PostHog analytics (proxied through
+          this domain, keeping referring domains rather than full referring URLs, redacting project
+          URLs, and respecting Do Not Track and Global Privacy Control) alongside Cloudflare Web
+          Analytics. Separately, Senda’s servers send core account milestones (sign-up, project
+          creation, checkout start, and subscription activation) directly to PostHog keyed to your
+          internal account identifier, regardless of browser Do Not Track or Global Privacy Control
+          settings. Email addresses, project titles, transcripts, diagrams, and agent messages are
+          never sent to analytics.
         </p>
       </section>
       <section className="space-y-3">

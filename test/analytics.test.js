@@ -1,11 +1,12 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
-  buildUpstreamHeaders,
   createServerAnalytics,
   handlePosthogProxy,
   resolvePosthogUpstream,
 } from "../src/cloudflare/analytics.js";
+import { CloudProjects } from "../src/cloudflare/projects.js";
+import { CloudBilling } from "../src/cloudflare/billing.js";
 
 describe("senda cloudflare analytics", () => {
   it("resolves PostHog ingestion and static asset routes", () => {
@@ -17,7 +18,7 @@ describe("senda cloudflare analytics", () => {
     assert.equal(resolvePosthogUpstream("/api/projects"), null);
   });
 
-  it("strips cookies and authorization headers before proxying upstream", async () => {
+  it("strips cookies, authorization, origin, and referer headers and rejects unsupported methods", async () => {
     let forwardedUrl = "";
     let forwardedHeaders = null;
     const req = new Request("https://senda.hanifcarroll.com/_m/e/?ip=1", {
@@ -25,6 +26,8 @@ describe("senda cloudflare analytics", () => {
       headers: {
         cookie: "better-auth.session_token=secret",
         authorization: "Bearer token",
+        origin: "https://evil.example",
+        referer: "https://senda.hanifcarroll.com/app/projects/12345?token=secret",
         "cf-connecting-ip": "203.0.113.5",
         "content-type": "application/json",
       },
@@ -43,7 +46,14 @@ describe("senda cloudflare analytics", () => {
     assert.equal(forwardedUrl, "https://us.i.posthog.com/e/?ip=1");
     assert.equal(forwardedHeaders.get("cookie"), null);
     assert.equal(forwardedHeaders.get("authorization"), null);
+    assert.equal(forwardedHeaders.get("origin"), null);
+    assert.equal(forwardedHeaders.get("referer"), null);
     assert.equal(forwardedHeaders.get("x-forwarded-for"), "203.0.113.5");
+
+    const rejected = await handlePosthogProxy(
+      new Request("https://senda.hanifcarroll.com/_m/e/", { method: "DELETE" }),
+    );
+    assert.equal(rejected.status, 405);
   });
 
   it("sends server-side events when configured and is a no-op when unconfigured", async () => {
@@ -57,7 +67,7 @@ describe("senda cloudflare analytics", () => {
 
     let pending;
     const enabled = createServerAnalytics(
-      { POSTHOG_PROJECT_TOKEN: "phc_test" },
+      { POSTHOG_PROJECT_TOKEN: "test-project-token" },
       (p) => {
         pending = p;
       },
@@ -72,5 +82,20 @@ describe("senda cloudflare analytics", () => {
     assert.equal(calls[0].body.event, "subscription_started");
     assert.equal(calls[0].body.distinct_id, "user-1");
     assert.equal(calls[0].body.properties.$insert_id, "sub-1");
+  });
+
+  it("retains the worker analytics client inside CloudProjects and CloudBilling", () => {
+    const calls = [];
+    const analytics = { capture: (...args) => calls.push(args) };
+    const projects = new CloudProjects({}, {}, { analytics });
+    const billing = new CloudBilling({ DB: {} }, "https://senda.hanifcarroll.com", { analytics });
+    assert.equal(projects.analytics, analytics);
+    assert.equal(billing.analytics, analytics);
+    projects.analytics.capture("project_created", "user-1");
+    billing.analytics.capture("checkout_started", "user-1");
+    assert.deepEqual(calls, [
+      ["project_created", "user-1"],
+      ["checkout_started", "user-1"],
+    ]);
   });
 });
