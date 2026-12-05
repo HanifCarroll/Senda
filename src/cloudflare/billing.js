@@ -31,13 +31,14 @@ export function billingConfig(env) {
 }
 
 export class CloudBilling {
-  constructor(env, origin, { client } = {}) {
+  constructor(env, origin, { client, analytics = null } = {}) {
     this.env = env;
     this.db = env.DB;
     this.origin = origin;
     this.config = billingConfig(env);
     this.stripe = client || (this.config.configured ? createStripeClient(env.STRIPE_SECRET_KEY) : null);
     this.operations = new OperationalAlerts(env);
+    this.analytics = analytics;
   }
   requireConfigured() {
     requireThat(this.config.configured, 'BILLING_UNAVAILABLE', 'Paid plans are not available yet. You can keep using your connected agent.');
@@ -141,6 +142,7 @@ export class CloudBilling {
         requireThat(session.livemode === this.config.live && session.url, 'BILLING_CONTEXT_MISMATCH', 'The payment environment changed.');
         await this.db.prepare('UPDATE senda_billing_customers SET checkout_id=? WHERE context=? AND owner=? AND lock_id=?')
           .bind(session.id, this.config.context, actor.userId, row.lock_id).run();
+        this.analytics?.capture("checkout_started", actor.userId, { livemode: this.config.live }, `checkout:${session.id}`);
         return { url: session.url };
       },
     }));
@@ -267,6 +269,8 @@ export class CloudBilling {
             item?.current_period_start || 0, item?.current_period_end || 0, subscription.cancel_at || null, new Date().toISOString(), ...lease));
         const results = await this.db.batch(writes);
         requireThat(results.at(-1).meta.changes === 1, 'CONFLICT', 'Billing changed during this update. Please retry.');
+        if (eligible)
+          this.analytics?.capture("subscription_started", owner.owner, { livemode: this.config.live }, `sub:${subscription.id}`);
         if (this.config.live && event.type.startsWith('checkout.session.') && object.payment_status === 'paid' && eligible)
           await this.operations.notify('first-live-paid-checkout', 'first live purchase', 'The first paid Senda Checkout has completed. Review its invoice, subscription and Senda access in the Stripe dashboard today. This notification does not represent a test charge.');
       });

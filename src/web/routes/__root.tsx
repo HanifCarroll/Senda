@@ -1,5 +1,6 @@
-import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
+import { HeadContent, Scripts, createRootRoute, useRouterState } from '@tanstack/react-router'
+import { useEffect, type ReactNode } from 'react'
+import { initSendaAnalytics, trackPageview } from '@/lib/analytics'
 import styles from '../styles.css?url'
 import { productName } from '@/lib/brand'
 import { brandAssetVersion, brandColors } from '../../core/brand.js'
@@ -29,6 +30,15 @@ export const Route = createRootRoute({
   shellComponent: RootDocument,
 })
 
+function AnalyticsBridge() {
+  const pathname = useRouterState({ select: (state) => state.location.pathname })
+  useEffect(() => {
+    initSendaAnalytics(import.meta.env.VITE_POSTHOG_KEY)
+    trackPageview(pathname)
+  }, [pathname])
+  return null
+}
+
 function RootDocument({ children }: { children: ReactNode }) {
-  return <html lang="en"><head><HeadContent /></head><body>{children}<Scripts /></body></html>
+  return <html lang="en"><head><HeadContent /></head><body><AnalyticsBridge />{children}<Scripts /></body></html>
 }

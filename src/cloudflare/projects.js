@@ -14,12 +14,13 @@ import { publishModelContent } from '../server/publication-machine.js';
 
 export class CloudProjects extends ProjectModels {
   revokesAuthTokens = true;
-  constructor(db, bucket, { reviewVersion, projectLimit = async () => 100, now = Date.now } = {}) {
+  constructor(db, bucket, { reviewVersion, projectLimit = async () => 100, now = Date.now, analytics = null } = {}) {
     super();
     Object.assign(this, { db, bucket });
     this.reviewCache = new ReviewCache(bucket, reviewVersion);
     this.projectLimit = projectLimit;
     this.now = now;
+    this.analytics = analytics;
   }
   async authorize(actor, id, generation = actor.projectGeneration) {
     UUID.parse(id);
@@ -106,6 +107,7 @@ export class CloudProjects extends ProjectModels {
           : 'This account has reached its 100-project allowance. Your existing work stays available. Contact support if you need more room.');
       },
     });
+    this.analytics?.capture("project_created", actor.userId, { via_agent: Boolean(actor.clientId) }, `project:${id}`);
     return { id, name: data.name, revision: 1 };
   }
   async delete(actor, id) {

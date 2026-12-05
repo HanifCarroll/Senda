@@ -7,6 +7,7 @@ import { AccountFrame } from "@/components/account-frame";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { api, post } from "@/lib/api";
+import { trackBillingViewed } from "@/lib/analytics";
 
 export const Route = createFileRoute("/app/billing")({
   validateSearch: (s: Record<string, unknown>) => ({ checkout: s.checkout === "complete" ? "complete" : undefined }),
@@ -32,6 +33,7 @@ function Billing() {
   const opening = state.hasTag("opening") ? state.context.action : null;
   const busy = state.hasTag("opening");
   useEffect(() => {
+    trackBillingViewed();
     send({ type: "START", checkout: !!search.checkout });
   }, [search.checkout, send]);
   const usage = plan ? Math.min(100, Math.max(0, Math.round(plan.usedUsd / plan.includedUsd * 100))) : 0;

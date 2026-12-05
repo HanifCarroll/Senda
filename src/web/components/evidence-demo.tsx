@@ -1,3 +1,4 @@
+import { trackDemoInteracted } from "@/lib/analytics";
 import { useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { DiagramView, ModelElement, Review } from "@/lib/types";
@@ -44,6 +45,7 @@ export function EvidenceDemo({ review: example }: { review: Review }) {
   // it on the last step selected, so the label and the buttons carry on from there.
   const [step, setStep] = useState(0);
   const select = (id: string) => {
+    trackDemoInteracted();
     setSelectedId(id);
     if (steps.includes(id)) setStep(steps.indexOf(id));
   };
