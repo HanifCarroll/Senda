@@ -75,7 +75,11 @@ function Privacy() {
         </p>
         <p className="leading-relaxed">
           Senda uses cookies to keep you signed in and complete authentication. It does not use
-          advertising cookies or embed advertising trackers.
+          advertising cookies, session recording, or cross-site trackers. To understand public page
+          visits and product onboarding milestones, Senda uses cookieless PostHog analytics (proxied
+          through this domain, respecting Do Not Track and Global Privacy Control) and Cloudflare
+          Web Analytics. Project titles, transcripts, diagrams, and agent messages are never sent
+          to analytics.
         </p>
       </section>
       <section className="space-y-3">

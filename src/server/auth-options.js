@@ -11,6 +11,7 @@ export function authOptions({
   cimdTransport,
   passwordless = false,
   google,
+  onUserCreated,
 }) {
   return {
     appName: appName,
@@ -18,6 +19,23 @@ export function authOptions({
     secret,
     database,
     trustedOrigins: [origin],
+    ...(onUserCreated
+      ? {
+          databaseHooks: {
+            user: {
+              create: {
+                after: async (user) => {
+                  try {
+                    await onUserCreated(user);
+                  } catch {
+                    // Best-effort analytics never blocks account creation.
+                  }
+                },
+              },
+            },
+          },
+        }
+      : {}),
     emailAndPassword: {
       enabled: !passwordless,
       minPasswordLength: 12,

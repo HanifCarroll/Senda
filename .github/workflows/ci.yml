@@ -70,6 +70,8 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run build:cloudflare
+        env:
+          VITE_POSTHOG_KEY: ${{ vars.VITE_POSTHOG_KEY }}
       - name: Apply pending D1 migrations
         run: npx wrangler d1 migrations apply senda --remote
       - name: Deploy the Worker

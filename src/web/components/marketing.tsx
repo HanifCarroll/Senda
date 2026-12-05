@@ -1,3 +1,4 @@
+import { trackSignInClicked } from "@/lib/analytics";
 import { useEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { api } from "@/lib/api";
@@ -366,7 +367,7 @@ function MarketingHeader() {
       ))}
       <a href="#pricing" className="hidden px-2 text-sm text-muted-foreground hover:text-foreground md:block">Pricing</a>
       <Button variant="ghost" className="rounded-full px-3 md:ml-2" asChild>
-        <a href="/sign-in">Sign in</a>
+        <a href="/sign-in" onClick={() => trackSignInClicked("marketing_header")}>Sign in</a>
       </Button>
       <Button className="rounded-full px-4" asChild>
         <a href="/app">Start free</a>

@@ -5,7 +5,7 @@ import { fetchClientMetadataResource } from "./cimd.js";
 import { accountEmail } from "../server/account-email.js";
 import { emailForDelivery } from "./email.js";
 
-export function cloudAuth(env, origin, projects) {
+export function cloudAuth(env, origin, projects, { analytics } = {}) {
   if (!env.BETTER_AUTH_SECRET || env.BETTER_AUTH_SECRET.length < 32)
     throw new Error("The account signing secret is not configured.");
   return betterAuth(
@@ -16,6 +16,9 @@ export function cloudAuth(env, origin, projects) {
       projects,
       cimdTransport: fetchClientMetadataResource,
       passwordless: true,
+      onUserCreated: analytics
+        ? (user) => analytics.capture("signup_completed", user.id, {}, `signup:${user.id}`)
+        : undefined,
       ...(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
         ? {
             google: { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET },

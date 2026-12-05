@@ -1,4 +1,5 @@
 import start from "@tanstack/react-start/server-entry";
+import { createServerAnalytics, handlePosthogProxy, PROXY_PREFIX } from "./analytics.js";
 
 async function application(env, origin, ctx) {
   const [{ createRequestHandler }, { CloudProjects }, { cloudAuth }] = await Promise.all([
@@ -6,12 +7,14 @@ async function application(env, origin, ctx) {
   ]);
   // Authentication initialization and D1 work belong to this request. Cache
   // immutable drawing data, never an authentication context with live I/O.
-  const billing = new (await import("./billing.js")).CloudBilling(env, origin);
+  const analytics = createServerAnalytics(env, promise => ctx.waitUntil(promise));
+  const billing = new (await import("./billing.js")).CloudBilling(env, origin, { analytics });
   const projects = new CloudProjects(env.DB, env.SNAPSHOTS, {
       reviewVersion: process.env.SENDA_REVIEW_VERSION,
       projectLimit: actor => billing.workspaceLimit(actor),
+      analytics,
     }),
-    auth = cloudAuth(env, origin, projects);
+    auth = cloudAuth(env, origin, projects, { analytics });
   await auth.$context;
   return createRequestHandler({
     origin,
@@ -47,6 +50,11 @@ export default {
     const origin = local ? url.origin : env.APP_URL;
     if (url.pathname === "/health")
       return Response.json({ status: "ok", storage: "cloudflare-d1-r2" });
+    if (url.pathname === PROXY_PREFIX || url.pathname.startsWith(`${PROXY_PREFIX}/`)) {
+      if (!origin || (!local && url.origin !== origin))
+        return new Response("Open Senda at its configured address.", { status: 403 });
+      return handlePosthogProxy(request);
+    }
     if (!origin || (!local && url.origin !== origin))
       return new Response("Open Senda at its configured address.", {
         status: 403,
