@@ -12,7 +12,7 @@ function Privacy() {
       <a href="/" aria-label="Senda home" className="w-fit"><Brand className="h-10" /></a>
       <header className="space-y-3">
         <h1 className="text-3xl font-semibold tracking-tight">Privacy</h1>
-        <p className="text-sm text-muted-foreground">Updated 5 December 2026</p>
+        <p className="text-sm text-muted-foreground">Updated 6 December 2026</p>
         <p className="leading-relaxed">
           Senda is operated by HC Studio LLC, with support from Hanif Carroll. It stores process transcripts, supporting evidence,
           and separate As-is and To-be diagrams so you can review and revise them with your own agent.
@@ -74,12 +74,14 @@ function Privacy() {
           browser information. Operational logs help diagnose errors; request query strings are redacted.
         </p>
         <p className="leading-relaxed">
-          Senda uses cookies to keep you signed in and complete authentication. It does not use
-          advertising cookies, session recording, or cross-site trackers. To understand page visits
-          and product usage in the browser, Senda uses cookieless PostHog analytics (proxied through
-          this domain, keeping referring domains rather than full referring URLs, redacting project
-          URLs, and respecting Do Not Track and Global Privacy Control) alongside Cloudflare Web
-          Analytics. Separately, Senda’s servers send core account milestones (sign-up, project
+          Senda uses cookies to keep you signed in, complete authentication, and support product
+          analytics. It does not use advertising cookies or cross-site trackers. To understand page
+          visits and product usage in the browser, Senda uses PostHog (proxied through{" "}
+          <code>/_m</code> on this domain, keeping referring domains rather than full referring
+          URLs, redacting project URLs, and respecting Do Not Track and Global Privacy Control)
+          alongside cookieless Cloudflare Web Analytics. PostHog records session replays by default
+          (with no consent banner) with all form inputs and password fields masked; visible text
+          already rendered on screen is part of the recorded view. Separately, Senda’s servers send core account milestones (sign-up, project
           creation, checkout start, and subscription activation) directly to PostHog keyed to your
           internal account identifier, regardless of browser Do Not Track or Global Privacy Control
           settings. Email addresses, project titles, transcripts, diagrams, and agent messages are
