@@ -74,7 +74,7 @@ async function* marketing(options) {
   await demo.scrollIntoViewIfNeeded();
   await demo.getByRole('blockquote').getByText(/My case starts when Sales gives me/).waitFor();
   await p.evaluate(() => window.scrollTo(0, 0));
-  yield shot('home', h(/Turn interviews into process diagrams/));
+  yield shot('home', h(/Turn interviews into BPMN diagrams/));
   if (options.phone) await demo.getByRole('button', { name: 'Next step', exact: true }).click();
   else await demo.getByRole('button', { name: 'Coordinate readiness', exact: true }).click();
   yield shot('home-evidence', demo.getByRole('blockquote').getByText(/I tell Finance and Delivery/).first());

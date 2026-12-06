@@ -8,12 +8,22 @@ type Plan = { name: string; price: string; detail: string; features: string[]; h
 const plans: Plan[] = [
   {
     name: "Free", price: "$0", detail: "No payment card needed",
-    features: ["Try the built-in agent on one project, with $0.50 of AI usage included", "Up to 3 saved projects at a time", "Connect your own Claude or ChatGPT (beta)", "As-is and To-be diagrams, evidence, revision history, and BPMN downloads"],
+    features: [
+      "Built-in AI agent included on one trial project",
+      "Up to 3 saved projects at a time",
+      "Connect your own Claude or ChatGPT (beta)",
+      "As-is and To-be diagrams, quote links, revision history, and .bpmn downloads",
+    ],
     href: "/app", action: "Start free",
   },
   {
     name: "Pro", price: "$29", detail: "USD per month · cancel any time",
-    features: ["Everything in Free", "Built-in agent on every project", "Up to 100 saved projects at a time", "$6 of built-in agent usage each month, with usage shown", "No automatic overage charges"],
+    features: [
+      "Everything in Free",
+      "Built-in AI agent on every project, with monthly usage included",
+      "Up to 100 saved projects at a time",
+      "Live usage meter and no automatic overage charges",
+    ],
     href: "/app/billing", action: "Choose Pro",
   },
 ];
