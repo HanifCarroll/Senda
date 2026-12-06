@@ -26,6 +26,13 @@ export const Route = createRootRoute({
       { rel: 'apple-touch-icon', href: `/apple-touch-icon.png?v=${brandAssetVersion}`, sizes: '180x180' },
       { rel: 'manifest', href: '/site.webmanifest' },
     ],
+    scripts: [
+      {
+        defer: true,
+        src: 'https://static.cloudflareinsights.com/beacon.min.js',
+        'data-cf-beacon': '{"token": "9fa1f0dc54d249bbbff4ae6133a9ed8b"}',
+      },
+    ],
   }),
   shellComponent: RootDocument,
 })
