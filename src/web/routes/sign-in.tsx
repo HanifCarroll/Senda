@@ -52,7 +52,7 @@ function SignIn() {
           <CardHeader className="gap-2 text-center">
             <CardTitle><h1 className="text-2xl font-semibold tracking-tight">{sent ? "Check your email" : "Sign in to Senda"}</h1></CardTitle>
             <CardDescription>
-              {sent ? "Your sign-in link is valid for 10 minutes." : "Continue to your projects."}
+              {sent ? "Your sign-in link is valid for 10 minutes." : "Start free · No password or card needed"}
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-5">
@@ -118,7 +118,7 @@ function SignIn() {
               </Button>
             </form>
             <p className="text-center text-xs leading-relaxed text-muted-foreground">
-              Your first sign-in creates your account.
+              Your first sign-in creates a free account with built-in AI on one project.
             </p>
           </CardContent>
         </Card>

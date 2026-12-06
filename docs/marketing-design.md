@@ -4,7 +4,7 @@ The public Senda page takes its look from [Granola](https://www.granola.ai) (ins
 
 ## Look
 
-Granola sets the look: large regular-weight serif headings, a white page with cream (#F7F7F2) panels behind product views, pill buttons, no boxed cards or rules between sections, and one dark band. The pricing cards are the only outlined boxes. Anchor links scroll smoothly unless the visitor prefers reduced motion. The page keeps the Ink + Teal identity. Headings use Newsreader, self-hosted through `@fontsource-variable/newsreader`; body text stays in the interface's system sans-serif, which matches the app and its captures. The warm marketing tokens are scoped to the `.marketing` wrapper in `src/web/styles.css`, so the app's colors are unchanged. The artwork (`src/web/components/path-art.tsx`) is generated SVG in ink: winding contour lines after the logo's path, with a light grain. Use it only behind the hero illustration, so the page has two coloured areas: that panel and the dark "Why not just ask your AI for a diagram?" band two sections below it. See [brand assets and color roles](branding.md).
+Granola sets the look: large regular-weight serif headings without trailing periods on statements, a white page with cream (#F7F7F2) panels behind product views, a primary pill button paired with a quieter secondary text link, no boxed cards or rules between sections, and one dark band. The pricing cards are the only outlined boxes. Anchor links scroll smoothly unless the visitor prefers reduced motion. The page keeps the Ink + Teal identity. Headings use Newsreader, self-hosted through `@fontsource-variable/newsreader`; body text stays in the interface's system sans-serif, which matches the app and its captures. The warm marketing tokens are scoped to the `.marketing` wrapper in `src/web/styles.css`, so the app's colors are unchanged. The artwork (`src/web/components/path-art.tsx`) is generated SVG in ink: winding contour lines after the logo's path, with a light grain. Use it only behind the hero illustration, so the page has two coloured areas: that panel and the dark "Why not just ask your AI for a diagram?" band two sections below it. See [brand assets and color roles](branding.md).
 
 ## Structure
 
@@ -12,10 +12,10 @@ Activepieces sets the structure: one idea per section, the problem before the pr
 
 Sections run in this order:
 
-1. Hero: a centered headline, a subtitle, two buttons and one line about the Free plan.
+1. Hero: a centered headline naming BPMN, a two-sentence subtitle, a primary pill CTA with a quieter secondary link, and a micro-reassurance line covering free start, built-in AI, no card needed, and `.bpmn` export.
 2. The transcript-to-model illustration on the ink panel.
-3. Audience: who Senda is for, as three points with no visual.
-4. "Why not just ask your AI for a diagram?" (`#why-senda`): the dark band, as one paragraph that states the problem. The next three sections are the answer, so it comes before them.
+3. Audience strip: who Senda is for (`Process consultants`, `Business analysts`, `Operations teams`), folded into a compact left-aligned three-column strip directly beneath the hero visual so visitors reach `#why-senda` and the live example quickly.
+4. "Why not just ask your AI for a diagram?" (`#why-senda`): the dark band, with a one-sentence intro and a left-aligned three-column contrast list. The next three sections are the answer, so it comes before them.
 5. Evidence (`#how-it-works`, `#map`): the live example, a link to the full example, and the point about BPMN downloads.
 6. Questions (`#clarify`): the interview quote between two lines that say what it left unclear, and the question capture.
 7. Revisions and the To-be plan (`#plan`): the History panel.
@@ -27,25 +27,25 @@ Sections run in this order:
 
 The header links follow that order. The method summary link is in the footer.
 
-Sections 3 to 7, 9 and 10 use `MarketingSection` in `src/web/components/marketing.tsx`. It takes a headline, an intro, one visual, up to three points, a dark option and a layout. Don't build a section's layout by hand. From the `lg` breakpoint up, text and visuals sit side by side, so the page is shorter without smaller type or tighter padding:
+Sections 4 to 7, 9 and 10 use `MarketingSection` in `src/web/components/marketing.tsx`. It takes a headline, an intro, one visual, up to three points, a dark option and a layout. Don't build a section's layout by hand. From the `lg` breakpoint up, text and visuals sit side by side, so the page is shorter without smaller type or tighter padding:
 
 - `visual-right` and `visual-left` put the headline, the intro and the points in one column and the visual in the other, centered against the text. Sections with a compact visual use them and alternate down the page: questions has its visual on the right, revisions on the left, and the agent section on the right.
 - `wide` puts the headline on the left and the intro on the right, above a visual or content at the full container width. Evidence uses it, because the diagram and its panel need the room, and so does pricing, for its two cards.
-- `centered` is one centered column, the headline and intro at most 720 px wide. The audience section and the dark band use it.
+- `centered` is one centered column, the headline and intro at most 720 px wide. The dark band uses it.
 
-The FAQ puts its heading on the left and the questions on the right. Below `lg` every section is the centered column, with the visual at the full container width and the points in three columns from `md` and one on phones. Below the `sm` breakpoint the headline, intro and points of these sections and the FAQ heading are left-aligned, because centered paragraphs are hard to read on a phone. The hero, the short band and the closing CTA stay centered at every width.
+The FAQ puts its heading on the left and the questions on the right. Below `lg` every section is the centered column, with the visual at the full container width and the points in three columns from `md` and one on phones. Multi-column point lists stay left-aligned at every width for F-pattern scanning. Below the `sm` breakpoint the headline and intro of these sections and the FAQ heading are left-aligned, because centered paragraphs are hard to read on a phone. The hero, the short band and the closing CTA stay centered at every width.
 
 A visual beside the text is about 430 px wide inside its cream panel at 1440 px, and about 370 px at 1024 px, so it has to read at phone width: the History panel stacks its two tracks, and the question shows its phone capture.
 
 Keep to these limits when you change the page:
 
-- **Word budget.** About 25 words in the hero subtitle (it is 26 now), 80 in a section outside its visual, 30 in the short band and 45 in a plan card. FAQ answers are exempt because they are collapsed. Pricing holds two cards, so its section total is higher. Three sections are over 80 and shouldn't grow: the agent section is 92 words, because it explains both agents and carries the ChatGPT plan restriction; the questions section is 86 outside its panel, which holds another 29 in the quote and the two lines around it; and the revisions section is 84.
+- **Word budget.** About 25 words in the hero subtitle (27 now), 80 in a section outside its visual, 30 in the short band and 45 in a plan card. FAQ answers are exempt because they are collapsed. Pricing holds two cards, so its section total is higher. Plan cards lead with workflow value while the FAQ and `/usage` policy state the exact `$0.50` / `$6` allowances without promising a fixed number of messages or completed processes. Three sections are over 80 and shouldn't grow: the agent section is 92 words, because it explains both agents and carries the ChatGPT plan restriction; the questions section is 86 outside its panel, which holds another 29 in the quote and the two lines around it; and the revisions section is 84.
 - **Type floor.** Marketing text is 16 px or larger: 18 px for point titles and FAQ questions, 20 px for section intros and 22 px for the hero subtitle. 14 px is allowed only in the header, the footer, window bars and product visuals, including the hero illustration.
 - **Readable captures.** A product capture shows the app's text at 12 px at 1440, 390 and 320 px, the widths it is captured for, and never under about 10.5 px in between. The page scales a capture down a little between those widths: between 1280 and 1440 px the evidence capture is drawn a little under its 1,088 px, and at 360 px the phone captures show their text at 11 px. Capture each image at the width the page shows it at instead of scaling a larger one down. `scripts/capture-marketing-previews.js` fails when a capture's own text is under 12 px.
 - **The live example isn't scaled.** The evidence section's example is the app itself, so its text is the app's real size at every width, 12 px or larger.
 
 - **One name for each thing.** A newcomer takes each new word for a new thing, so the page body uses one name each:
-  - "AI agent" once, in the hero subtitle, and "the agent" after it. "The built-in agent" is Senda's own, and "your own agent" or "your own Claude or ChatGPT" is a connected one. Don't write "an agent", "your AI" or "assistant" for it. The one exception is "a chat assistant" in the dark band, which means an AI chat used without Senda.
+  - "Built-in AI" in the hero reassurance line and plan cards, and "the agent" / "the built-in agent" across sections; "your own agent" or "your own Claude or ChatGPT" for a connected one. Don't write "an agent", "your AI" (except the dark band headline) or "assistant" for Senda. The one exception is "a chat assistant" in the dark band, which means an AI chat used without Senda.
   - "Diagram" for what the agent draws, until the revisions section introduces "As-is" and "To-be". After that, "As-is diagram" and "To-be plan". Don't write "model".
   - "Passage" for the transcript text a step came from. Don't write "source".
   - "Revision" for a saved version of a diagram.

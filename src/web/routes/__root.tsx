@@ -10,10 +10,10 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf-8' }, { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       { title: `${productName} · Turn interviews into BPMN process diagrams` },
-      { name: 'description', content: 'Free, open-source process mapping for consultants, analysts and operations teams. Use your own AI agent to turn interview transcripts into BPMN process diagrams, with every step linked back to the interview.' },
+      { name: 'description', content: 'Turn process interviews into evidence-backed BPMN 2.0 diagrams. Draft with Senda’s built-in AI or connect Claude or ChatGPT—every step links back to the exact quote.' },
       { name: 'theme-color', content: brandColors.ink },
       { property: 'og:title', content: `${productName} · Turn interviews into BPMN process diagrams` },
-      { property: 'og:description', content: 'Use your own AI agent to turn interviews into BPMN process diagrams, settle open questions, and link every step back to the interview.' },
+      { property: 'og:description', content: 'Turn process interviews into evidence-backed BPMN 2.0 diagrams. Draft with Senda’s built-in AI or connect Claude or ChatGPT—every step links back to the exact quote.' },
       { property: 'og:image', content: `https://senda.hanifcarroll.com/brand/social-card.png?v=${brandAssetVersion}` },
       { property: 'og:image:width', content: '1200' }, { property: 'og:image:height', content: '630' },
       { property: 'og:image:alt', content: 'Senda · From process interviews to clear diagrams' },

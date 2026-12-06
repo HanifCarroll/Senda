@@ -38,7 +38,10 @@ function Example() {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-background px-4 py-3 text-sm">
-        <p>Explore client onboarding</p>
+        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+          <p className="font-medium">Explore client onboarding</p>
+          <p className="text-muted-foreground">Click any step to read the interview quote behind it</p>
+        </div>
         <div className="flex gap-2">
           <Button
             variant="outline"
@@ -59,7 +62,7 @@ function Example() {
             {search.draft ? "See revised process" : "See first draft"}
           </Button>
           <Button size="sm" asChild>
-            <a href="/app">Start your own</a>
+            <a href="/app">Map your own interview free</a>
           </Button>
         </div>
       </div>

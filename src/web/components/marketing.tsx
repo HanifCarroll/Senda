@@ -58,6 +58,21 @@ const audiences = [
   },
 ];
 
+const whyPoints: Point[] = [
+  {
+    title: "Grounded in quotes",
+    text: "Every step links to the exact interview passage instead of silent AI guesses.",
+  },
+  {
+    title: "Missing handoffs stay visible",
+    text: "Anything the interview left out becomes an open question for the team.",
+  },
+  {
+    title: "Tracked revisions & To-be plans",
+    text: "Every update saves a new As-is revision, and future-state plans stay separate.",
+  },
+];
+
 const asIs = [
   ["Revision 2", "First draft, seven questions open"],
   ["Revision 3", "Finance and Delivery order clarified"],
@@ -99,19 +114,31 @@ function RevisionTrack({ name, items, planned = false }: { name: string; items: 
 }
 
 function Buttons({ main = "start" }: { main?: "start" | "example" }) {
-  const style = (name: string) => (name === main ? "default" : "outline");
+  const isMain = (name: "start" | "example") => name === main;
+  const secondary =
+    "text-foreground/80 underline decoration-foreground/25 underline-offset-4 hover:text-foreground hover:decoration-foreground";
   return (
-    <div data-cta className="flex flex-wrap justify-center gap-3">
-      <Button size="lg" variant={style("start")} className={cn(pill, main !== "start" && "bg-transparent")} asChild>
+    <div data-cta className="flex flex-wrap items-center justify-center gap-3">
+      <Button
+        size="lg"
+        variant={isMain("start") ? "default" : "ghost"}
+        className={cn(pill, !isMain("start") && secondary)}
+        asChild
+      >
         <a href="/app">
           Start free
-          {main === "start" && <ArrowRight data-icon="inline-end" />}
+          {isMain("start") && <ArrowRight data-icon="inline-end" />}
         </a>
       </Button>
-      <Button size="lg" variant={style("example")} className={cn(pill, main !== "example" && "bg-transparent")} asChild>
+      <Button
+        size="lg"
+        variant={isMain("example") ? "default" : "ghost"}
+        className={cn(pill, !isMain("example") && secondary)}
+        asChild
+      >
         <a href="/example">
           Explore the example
-          {main === "example" && <ArrowRight data-icon="inline-end" />}
+          {isMain("example") && <ArrowRight data-icon="inline-end" />}
         </a>
       </Button>
     </div>
@@ -175,7 +202,7 @@ function MarketingSection({
         {(points || (split && children)) && (
           <div className={cn("flex flex-col gap-12 sm:gap-16 lg:gap-8", layout === "visual-left" && "lg:col-start-2")}>
             {points && (
-              <ul className={cn("grid gap-8 md:grid-cols-3 md:gap-10", centered, left, split && "lg:grid-cols-1 lg:gap-8")}>
+              <ul className={cn("grid gap-8 text-left md:grid-cols-3 md:gap-10", split && "lg:grid-cols-1 lg:gap-8")}>
                 {points.map(({ title, text }) => (
                   <li key={title} className="flex flex-col gap-2">
                     <h3 className="text-lg font-semibold">{title}</h3>
@@ -447,14 +474,16 @@ export function Marketing() {
       <main>
         <section data-section="hero" className={cn(container, "flex flex-col items-center gap-7 pt-20 pb-14 text-center sm:pt-32 sm:pb-20")}>
           <h1 className={cn(display, "max-w-5xl text-[2.9rem] leading-[1.02] sm:text-6xl lg:text-[4.6rem]")}>
-            Turn interviews into process diagrams people can agree on.
+            Turn interviews into BPMN diagrams people can agree on
           </h1>
           <p className="max-w-2xl text-[1.375rem] leading-relaxed text-pretty text-muted-foreground">
-            Add an interview transcript, and an AI agent drafts the process diagram. Every step links to the passage it
-            came from, so you can check it.
+            Upload an interview transcript and Senda drafts a standard BPMN 2.0 diagram. Every step links to the exact
+            quote, and anything unclear becomes an open question.
           </p>
           <Buttons />
-          <p className="text-muted-foreground">Free plan. No payment card needed.</p>
+          <p className="text-balance text-muted-foreground">
+            Free to start · Built-in AI included · No card needed · Exports standard .bpmn
+          </p>
         </section>
 
         <div className={container}>
@@ -465,24 +494,37 @@ export function Marketing() {
           </PathArt>
         </div>
 
-        <MarketingSection
-          name="audience"
-          headline="For people who map processes by interviewing the team."
-          points={audiences}
-        />
+        <section
+          aria-labelledby="audience-heading"
+          data-section="audience"
+          className={cn(container, "py-10 sm:py-14")}
+        >
+          <h2 id="audience-heading" className="sr-only">
+            For people who map processes by interviewing the team
+          </h2>
+          <ul className="grid gap-6 text-left md:grid-cols-3 md:gap-10">
+            {audiences.map(({ title, text }) => (
+              <li key={title} className="flex flex-col gap-1.5">
+                <h3 className="text-lg font-semibold">{title}</h3>
+                <p className="leading-relaxed text-muted-foreground">{text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         <MarketingSection
           name="why"
           id="why-senda"
           dark
           headline="Why not just ask your AI for a diagram?"
-          intro="A chat assistant can draw a process from a transcript, but it’s hard to tell which steps came from the interview and which it filled in. In Senda, every step links to its passage, open questions stay visible, and each correction is saved as a new revision."
+          intro="A chat assistant can draw a process, but you can’t tell which steps came from the interview and which it guessed."
+          points={whyPoints}
         />
 
         <MarketingSection
           name="evidence"
           id="how-it-works"
-          headline="Every step links to what was said."
+          headline="Every step links to what was said"
           intro="Select any step in the diagram to read the part of the interview it came from."
           layout="wide"
           visual={<><span id="map" className="sr-only" />
@@ -497,7 +539,7 @@ export function Marketing() {
         <MarketingSection
           name="questions"
           id="clarify"
-          headline="The agent asks instead of guessing."
+          headline="The agent asks instead of guessing"
           intro="People describe their own part of the work and often leave out what happens between teams. If the interview doesn’t answer something, the agent writes a question for you to take back to the team."
           layout="visual-right"
           visual={questions}
@@ -511,7 +553,7 @@ export function Marketing() {
         <MarketingSection
           name="revisions"
           id="plan"
-          headline="Keep every version, then plan the future process."
+          headline="Keep every version, then plan the future process"
           intro="Each time you bring back answers, the agent updates the same diagram and saves a new revision. Once everyone agrees on how the work runs today, start a separate To-be plan for how it should run."
           layout="visual-left"
           visual={history}
@@ -524,7 +566,7 @@ export function Marketing() {
 
         <section data-section="example-band" className={container}>
           <div className="flex flex-col items-center gap-5 rounded-[1.75rem] bg-muted px-6 py-12 text-center sm:py-16">
-            <p className={cn(display, "text-[1.75rem] leading-tight")}>See a worked example before you sign up.</p>
+            <p className={cn(display, "text-[1.75rem] leading-tight")}>See a worked example before you sign up</p>
             <p className="max-w-xl text-lg leading-relaxed text-muted-foreground">
               Open the public onboarding example and select any step to read its passage.
             </p>
@@ -535,7 +577,7 @@ export function Marketing() {
         <MarketingSection
           name="agent"
           id="your-agent"
-          headline="Use Senda’s built-in agent, or your own Claude or ChatGPT."
+          headline="Use Senda’s built-in agent, or your own Claude or ChatGPT"
           intro="The built-in agent is a chat inside Senda, with nothing to set up."
           layout="visual-right"
           visual={chat}
@@ -561,15 +603,15 @@ export function Marketing() {
         <MarketingSection
           name="pricing"
           id="pricing"
-          headline="Start free. Continue with Pro."
+          headline="Start free, continue with Pro"
           intro="Try the built-in agent on one project for free, or connect your own agent on either plan."
           layout="wide"
         >
           <div className="flex flex-col gap-6">
             <PricingPlans />
             <p className={cn("text-muted-foreground", centered, "lg:text-left")}>
-              When the included usage runs out, the built-in agent pauses and nothing extra is charged. Daily and shared
-              service limits apply.{" "}
+              When included built-in AI usage runs out, the agent pauses and nothing extra is charged. Your saved
+              diagrams stay private, readable, and exportable as .bpmn any time.{" "}
               <a href="/usage" className={textLink}>
                 Read the usage policy
               </a>
@@ -593,7 +635,7 @@ export function Marketing() {
         </section>
 
         <section data-section="closing" className={cn(container, "flex flex-col items-center gap-6 pt-8 pb-28 text-center sm:pb-36")}>
-          <h2 className={cn(display, "text-[2.8rem] leading-[1.02] sm:text-[4.2rem]")}>Bring your next interview.</h2>
+          <h2 className={cn(display, "text-[2.8rem] leading-[1.02] sm:text-[4.2rem]")}>Bring your next interview</h2>
           <p className="max-w-md text-xl leading-relaxed text-pretty text-muted-foreground">
             Map how the process runs today, then plan how it should run.
           </p>
