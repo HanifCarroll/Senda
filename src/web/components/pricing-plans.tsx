@@ -33,8 +33,8 @@ export function PricingPlans() {
     <div className="grid gap-6 md:grid-cols-2">
       {plans.map(plan => <section key={plan.name} aria-label={`${plan.name} plan`} className={cn("flex flex-col gap-6 rounded-2xl border p-6 sm:p-8", plan.name === "Pro" && "border-primary bg-muted/40")}>
         <div className="flex flex-col gap-3">
-          <h3 className="text-xl font-semibold">{plan.name}</h3>
-          <p className="text-4xl font-semibold tracking-tight">{plan.price}</p>
+          <h3 className="font-display text-xl font-bold tracking-[-0.015em]">{plan.name}</h3>
+          <p className="font-display text-4xl font-bold tracking-[-0.03em] tabular-nums">{plan.price}</p>
           <p className="text-muted-foreground">{plan.detail}</p>
         </div>
         <ul className="flex flex-1 flex-col gap-4">{plan.features.map(feature => <li key={feature} className="flex gap-3 leading-6"><Check aria-hidden="true" className="mt-1 size-4 shrink-0 text-primary" />{feature}</li>)}</ul>

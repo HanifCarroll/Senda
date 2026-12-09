@@ -18,9 +18,9 @@ const repository = "https://github.com/HanifCarroll/Senda";
 const methodology = `${repository}/blob/main/skills/senda/references/methodology.md`;
 
 const container = "mx-auto w-full max-w-6xl px-5 sm:px-8";
-const display = "font-display tracking-[-0.02em] text-balance";
-const h2 = cn(display, "text-[2.4rem] leading-[1.05] sm:text-[3.4rem]");
-const intro = "text-xl leading-relaxed text-pretty";
+const display = "font-display font-bold tracking-[-0.025em] text-balance";
+const h2 = cn(display, "text-[clamp(1.75rem,3vw,2.4rem)] leading-[1.16] tracking-[-0.025em]");
+const intro = "text-[clamp(1.0625rem,1.5vw,1.1875rem)] leading-[1.65] text-pretty";
 const pill = "h-12 rounded-full px-6 text-base";
 const textLink =
   "font-medium text-foreground underline decoration-foreground/25 underline-offset-4 transition-colors hover:decoration-foreground";
@@ -205,8 +205,8 @@ function MarketingSection({
               <ul className={cn("grid gap-8 text-left md:grid-cols-3 md:gap-10", split && "lg:grid-cols-1 lg:gap-8")}>
                 {points.map(({ title, text }) => (
                   <li key={title} className="flex flex-col gap-2">
-                    <h3 className="text-lg font-semibold">{title}</h3>
-                    <p className={cn("leading-relaxed", muted)}>{text}</p>
+                    <h3 className="font-display text-[1.125rem] font-semibold leading-[1.35] tracking-[-0.015em]">{title}</h3>
+                    <p className={cn("leading-[1.65] text-pretty", muted)}>{text}</p>
                   </li>
                 ))}
               </ul>
@@ -303,7 +303,7 @@ const questions = (
     <div className="mx-auto flex w-full max-w-[768px] flex-col gap-4 text-lg text-muted-foreground">
       <p>The interview leaves the order of Finance’s and Delivery’s work unclear.</p>
       <blockquote className="border-l-2 border-[var(--brand-teal)] pl-5">
-        <p className={cn(display, "text-[1.5rem] leading-snug text-foreground sm:text-[1.75rem]")}>
+        <p className="text-[1.1875rem] font-medium leading-[1.55] text-foreground sm:text-[1.3125rem]">
           “I would want them to confirm whether one is supposed to wait for the other.”
         </p>
       </blockquote>
@@ -388,11 +388,11 @@ function MarketingHeader() {
         <Brand className="h-7 sm:h-8" />
       </a>
       {headerLinks.map(([label, href]) => (
-        <a key={href} href={href} className="hidden text-sm text-muted-foreground transition-colors hover:text-foreground md:block">
+        <a key={href} href={href} className="hidden text-sm font-medium text-muted-foreground transition-colors hover:text-foreground md:block">
           {label}
         </a>
       ))}
-      <a href="#pricing" className="hidden px-2 text-sm text-muted-foreground hover:text-foreground md:block">Pricing</a>
+      <a href="#pricing" className="hidden px-2 text-sm font-medium text-muted-foreground hover:text-foreground md:block">Pricing</a>
       <Button variant="ghost" className="rounded-full px-3 md:ml-2" asChild>
         <a href="/sign-in" onClick={() => trackSignInClicked("marketing_header")}>Sign in</a>
       </Button>
@@ -473,10 +473,10 @@ export function Marketing() {
 
       <main>
         <section data-section="hero" className={cn(container, "flex flex-col items-center gap-7 pt-20 pb-14 text-center sm:pt-32 sm:pb-20")}>
-          <h1 className={cn(display, "max-w-5xl text-[2.9rem] leading-[1.02] sm:text-6xl lg:text-[4.6rem]")}>
+          <h1 className={cn(display, "max-w-4xl text-[clamp(2.25rem,5vw,3.5rem)] leading-[1.1] tracking-[-0.03em]")}>
             Turn interviews into BPMN diagrams people can agree on
           </h1>
-          <p className="max-w-2xl text-[1.375rem] leading-relaxed text-pretty text-muted-foreground">
+          <p className="max-w-2xl text-[clamp(1.0625rem,1.6vw,1.25rem)] leading-[1.65] text-pretty text-muted-foreground">
             Upload an interview transcript and Senda drafts a standard BPMN 2.0 diagram. Every step links to the exact
             quote, and anything unclear becomes an open question.
           </p>
@@ -505,8 +505,8 @@ export function Marketing() {
           <ul className="grid gap-6 text-left md:grid-cols-3 md:gap-10">
             {audiences.map(({ title, text }) => (
               <li key={title} className="flex flex-col gap-1.5">
-                <h3 className="text-lg font-semibold">{title}</h3>
-                <p className="leading-relaxed text-muted-foreground">{text}</p>
+                <h3 className="font-display text-[1.125rem] font-semibold leading-[1.35] tracking-[-0.015em]">{title}</h3>
+                <p className="leading-[1.65] text-pretty text-muted-foreground">{text}</p>
               </li>
             ))}
           </ul>
@@ -566,8 +566,8 @@ export function Marketing() {
 
         <section data-section="example-band" className={container}>
           <div className="flex flex-col items-center gap-5 rounded-[1.75rem] bg-muted px-6 py-12 text-center sm:py-16">
-            <p className={cn(display, "text-[1.75rem] leading-tight")}>See a worked example before you sign up</p>
-            <p className="max-w-xl text-lg leading-relaxed text-muted-foreground">
+            <p className={cn(display, "text-[clamp(1.5rem,2.5vw,1.875rem)] leading-[1.2] tracking-[-0.02em]")}>See a worked example before you sign up</p>
+            <p className="max-w-xl text-[1.0625rem] leading-[1.65] text-muted-foreground">
               Open the public onboarding example and select any step to read its passage.
             </p>
             <Buttons main="example" />
@@ -626,8 +626,8 @@ export function Marketing() {
             <Accordion type="single" collapsible className="border-t">
               {faqs.map(({ question, answer }, i) => (
                 <AccordionItem key={question} value={String(i)}>
-                  <AccordionTrigger className="py-5 text-lg font-normal">{question}</AccordionTrigger>
-                  <AccordionContent className="pb-5 text-base leading-relaxed text-muted-foreground">{answer}</AccordionContent>
+                  <AccordionTrigger className="py-5 font-display text-[1.0625rem] font-semibold leading-[1.4] tracking-[-0.01em] sm:text-lg">{question}</AccordionTrigger>
+                  <AccordionContent className="pb-5 text-base leading-[1.65] text-muted-foreground">{answer}</AccordionContent>
                 </AccordionItem>
               ))}
             </Accordion>
@@ -635,8 +635,8 @@ export function Marketing() {
         </section>
 
         <section data-section="closing" className={cn(container, "flex flex-col items-center gap-6 pt-8 pb-28 text-center sm:pb-36")}>
-          <h2 className={cn(display, "text-[2.8rem] leading-[1.02] sm:text-[4.2rem]")}>Bring your next interview</h2>
-          <p className="max-w-md text-xl leading-relaxed text-pretty text-muted-foreground">
+          <h2 className={cn(display, "text-[clamp(2rem,4vw,3rem)] leading-[1.12] tracking-[-0.03em]")}>Bring your next interview</h2>
+          <p className="max-w-md text-[clamp(1.0625rem,1.5vw,1.1875rem)] leading-[1.65] text-pretty text-muted-foreground">
             Map how the process runs today, then plan how it should run.
           </p>
           <Buttons />
