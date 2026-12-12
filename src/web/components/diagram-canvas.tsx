@@ -47,7 +47,7 @@ export function ZoomControls({ canvas, zoom }: { canvas: RefObject<CanvasControl
       <Button variant="ghost" size="icon" aria-label="Zoom out" onClick={() => canvas.current?.zoom(1 / 1.2)}>
         <Minus />
       </Button>
-      <Button variant="ghost" aria-label="Reset zoom to actual size" title="Reset to actual size" onClick={() => canvas.current?.actual()}>
+      <Button variant="ghost" aria-label={`${zoom}%, reset zoom to actual size`} title="Reset to actual size" onClick={() => canvas.current?.actual()}>
         <output className="min-w-10 text-center text-xs tabular-nums" aria-label="Zoom level">{zoom}%</output>
       </Button>
       <Button variant="ghost" size="icon" aria-label="Zoom in" onClick={() => canvas.current?.zoom(1.2)}>
@@ -397,6 +397,7 @@ export function DiagramCanvas({
       <div
         ref={stage}
         id="diagram-stage"
+        role="region"
         tabIndex={0}
         aria-label={`${view.title} diagram. Drag to pan; use plus and minus to zoom.`}
         className="diagram-stage"
