@@ -22,7 +22,10 @@ import {
   SelectItem,
 } from "@/components/ui/select";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
-export const Route = createFileRoute("/consent")({ component: Consent });
+export const Route = createFileRoute("/consent")({
+  head: () => ({ meta: [{ name: "robots", content: "noindex, follow" }, { property: "og:url", content: "https://senda.hanifcarroll.com/consent" }] }),
+  component: Consent,
+});
 function Consent() {
   const [machine] = useState(() => createConsentMachine({
     load: (query: string, signal: AbortSignal) => api(`/api/consent?query=${encodeURIComponent(query)}`, { signal }),

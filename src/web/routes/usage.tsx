@@ -2,7 +2,24 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Brand } from "@/components/brand";
 
 export const Route = createFileRoute("/usage")({
-  head: () => ({ meta: [{ title: "Usage and subscription terms · Senda" }] }),
+  head: () => ({
+    meta: [
+      { title: "Usage and subscription terms · Senda" },
+      {
+        name: "description",
+        content:
+          "Senda usage allowances, daily safety limits, Pro subscription billing, cancellation, refund terms, and connected AI agent details.",
+      },
+      { property: "og:title", content: "Usage and subscription terms · Senda" },
+      {
+        property: "og:description",
+        content:
+          "Senda usage allowances, daily safety limits, Pro subscription billing, cancellation, refund terms, and connected AI agent details.",
+      },
+      { property: "og:url", content: "https://senda.hanifcarroll.com/usage" },
+    ],
+    links: [{ rel: "canonical", href: "https://senda.hanifcarroll.com/usage" }],
+  }),
   component: Usage,
 });
 

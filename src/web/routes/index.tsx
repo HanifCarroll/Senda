@@ -8,6 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Marketing } from '@/components/marketing';
 
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [{ property: "og:url", content: "https://senda.hanifcarroll.com/" }],
+    links: [{ rel: "canonical", href: "https://senda.hanifcarroll.com/" }],
+  }),
   validateSearch: (search: Record<string, unknown>) => ({
     review: typeof search.review === "string" ? search.review : undefined,
     view: typeof search.view === "string" ? search.view : undefined,

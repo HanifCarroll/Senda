@@ -2,7 +2,24 @@ import { Brand } from "@/components/brand";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/privacy")({
-  head: () => ({ meta: [{ title: "Privacy · Senda" }] }),
+  head: () => ({
+    meta: [
+      { title: "Privacy · Senda" },
+      {
+        name: "description",
+        content:
+          "How Senda handles account sign-in, interview transcripts, BPMN diagrams, session analytics, and AI provider data.",
+      },
+      { property: "og:title", content: "Privacy · Senda" },
+      {
+        property: "og:description",
+        content:
+          "How Senda handles account sign-in, interview transcripts, BPMN diagrams, session analytics, and AI provider data.",
+      },
+      { property: "og:url", content: "https://senda.hanifcarroll.com/privacy" },
+    ],
+    links: [{ rel: "canonical", href: "https://senda.hanifcarroll.com/privacy" }],
+  }),
   component: Privacy,
 });
 

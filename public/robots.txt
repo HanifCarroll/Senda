@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /app
+Disallow: /app/
+Disallow: /sign-in
+Disallow: /consent
+Disallow: /reset-password
+
+Sitemap: https://senda.hanifcarroll.com/sitemap.xml

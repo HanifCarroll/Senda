@@ -7,6 +7,24 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 export const Route = createFileRoute("/example")({
+  head: () => ({
+    meta: [
+      { title: "Interactive BPMN example · Senda" },
+      {
+        name: "description",
+        content:
+          "Explore an interactive BPMN 2.0 onboarding diagram in Senda. Click any step to inspect the source interview quote, open questions, and revisions.",
+      },
+      { property: "og:title", content: "Interactive BPMN example · Senda" },
+      {
+        property: "og:description",
+        content:
+          "Explore an interactive BPMN 2.0 onboarding diagram in Senda. Click any step to inspect the source interview quote, open questions, and revisions.",
+      },
+      { property: "og:url", content: "https://senda.hanifcarroll.com/example" },
+    ],
+    links: [{ rel: "canonical", href: "https://senda.hanifcarroll.com/example" }],
+  }),
   validateSearch: (s: Record<string, unknown>) => ({
     draft: s.draft === true || s.draft === "true",
     view: typeof s.view === "string" ? s.view : undefined,
@@ -93,7 +111,23 @@ function Example() {
           refresh={() => window.location.reload()}
         />
       ) : (
-        <Skeleton className="mx-auto mt-10 h-96 max-w-6xl" />
+        <>
+          <Skeleton className="mx-auto mt-10 h-96 max-w-6xl" />
+          <noscript>
+            <section className="mx-auto max-w-3xl px-5 py-8 text-sm leading-relaxed text-muted-foreground">
+              <h1 className="text-xl font-semibold text-foreground">Interactive BPMN 2.0 onboarding example</h1>
+              <p className="mt-3">
+                This Senda example compares a first-draft onboarding process diagram against a finalized As-is and
+                To-be workflow built from stakeholder interviews. Enable JavaScript to inspect every lane, step,
+                open clarification question, and revision side by side, and click any activity to jump directly to the
+                interview quote that supports it.
+              </p>
+              <p className="mt-3">
+                <a href="/" className="underline">Return to Senda overview</a>
+              </p>
+            </section>
+          </noscript>
+        </>
       )}
     </>
   );

@@ -20,7 +20,10 @@ import {
 } from "@/components/ui/card";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 
-export const Route = createFileRoute("/sign-in")({ component: SignIn });
+export const Route = createFileRoute("/sign-in")({
+  head: () => ({ meta: [{ name: "robots", content: "noindex, follow" }, { property: "og:url", content: "https://senda.hanifcarroll.com/sign-in" }] }),
+  component: SignIn,
+});
 type Capabilities = { loginMethods?: { magicLink: boolean; google: boolean; password: boolean } };
 
 function SignIn() {
