@@ -34,6 +34,7 @@ interface Props {
   storageKey: string;
   onSelect: (id: string) => void;
   onZoom: (zoom: number) => void;
+  isSelectable?: (element: ModelElement) => boolean;
   // Open at this zoom from the view's top left corner when these elements fit side by side. When they don't,
   // open with the first centered sideways, as show() leaves it. A view opened this way always opens the same,
   // so its camera isn't remembered across page loads.
@@ -54,7 +55,7 @@ export function ZoomControls({ canvas, zoom }: { canvas: RefObject<CanvasControl
         <Plus />
       </Button>
       <Button variant="outline" onClick={() => canvas.current?.fit()}>
-        Fit
+        Fit view
       </Button>
     </>
   );
@@ -68,6 +69,7 @@ export function DiagramCanvas({
   storageKey,
   onSelect,
   onZoom,
+  isSelectable,
   frame,
   ref,
 }: Props) {
@@ -79,8 +81,8 @@ export function DiagramCanvas({
   >(null);
   const saved = useRef(new Map<string, Camera>());
   const consumedFocus = useRef(0);
-  const callbacks = useRef({ onSelect, onZoom });
-  callbacks.current = { onSelect, onZoom };
+  const callbacks = useRef({ onSelect, onZoom, isSelectable });
+  callbacks.current = { onSelect, onZoom, isSelectable };
   const [error, setError] = useState("");
   useImperativeHandle(
     ref,
@@ -157,19 +159,19 @@ export function DiagramCanvas({
       function fit(initial = false) {
         if (!host.clientWidth || !host.clientHeight) return;
         const { width, height } = size();
-        const scale = Math.min(
-          1.4,
-          width / original.width,
-          height / original.height,
+        const scale = Math.max(
+          0.2,
+          Math.min(1.4, width / original.width, height / original.height),
         );
+        const narrow = width < 768;
         camera =
-          initial && scale < 1
+          initial && scale < 1 && !narrow
             ? { x: original.x, y: original.y, scale: 1, fitted: false }
             : {
                 scale,
                 x: original.x + original.width / 2 - width / scale / 2,
                 y: original.y + original.height / 2 - height / scale / 2,
-                fitted: !initial,
+                fitted: !initial || narrow,
               };
         draw();
       }
@@ -187,10 +189,15 @@ export function DiagramCanvas({
       }
       const groups = [...svg.querySelectorAll<SVGGElement>("g[data-id]")];
       const catalog = new Map(elements.map((e) => [e.id, e]));
+      const selectable = new Set(
+        elements
+          .filter((e) => !callbacks.current.isSelectable || callbacks.current.isSelectable(e))
+          .map((e) => e.id),
+      );
       const nodes = new Map(groups.map((g) => [g.dataset.id!, g]));
       for (const node of groups) {
         const item = catalog.get(node.dataset.id!);
-        if (!item) continue;
+        if (!item || !selectable.has(item.id)) continue;
         node.setAttribute("tabindex", "0");
         node.setAttribute("role", "button");
         node.setAttribute("aria-label", item.label);
@@ -315,7 +322,7 @@ export function DiagramCanvas({
           draw();
         },
         select: (id) => {
-          if (id && catalog.has(id)) callbacks.current.onSelect(id);
+          if (id && selectable.has(id)) callbacks.current.onSelect(id);
         },
       }, abort.signal);
       host.addEventListener(
@@ -324,7 +331,7 @@ export function DiagramCanvas({
           if (e.key === "Enter" || e.key === " ") {
             const id = (e.target as Element).closest<SVGGElement>("g[data-id]")
               ?.dataset.id;
-            if (id && catalog.has(id)) {
+            if (id && selectable.has(id)) {
               e.preventDefault();
               callbacks.current.onSelect(id);
               return;
