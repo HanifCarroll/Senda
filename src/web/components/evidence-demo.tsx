@@ -14,6 +14,8 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 // The home page loads this file and the example's data only when the section comes near the viewport.
 // The selected step first, then the view's other steps, at the zoom that shows the diagram's 11 px labels at 12 px.
 const frame = { ids: ["Intake", "Readiness", "SendHandover", "Kickoff", "Workspace"], scale: 1.1 };
+const isDemoSelectable = (element: ModelElement) =>
+  element.type !== "Participant" && element.type !== "Lane";
 
 // The view's steps in process order: from the first step along the sequence flows, then each other chain
 // of steps from its own first step, in the order the view lists them.
@@ -75,20 +77,21 @@ export function EvidenceDemo({ review: example }: { review: Review }) {
           storageKey="home-demo"
           onSelect={select}
           onZoom={setZoom}
+          isSelectable={isDemoSelectable}
           frame={frame}
           ref={canvas}
         />
         {/* Below lg the example is at most 350 px wide, which never holds all the steps at this zoom, so
             these buttons bring each step into view. From lg up every step is in view and they are hidden. */}
-        <div className="step-controls flex items-center gap-1 border-t p-1 lg:hidden">
+        <div className="step-controls flex items-center gap-1 border-t bg-muted/40 p-1 lg:hidden">
           {/* aria-disabled, not disabled, so a button keeps the keyboard focus when it reaches its end. */}
-          <Button variant="ghost" size="icon" aria-label="Previous step" aria-disabled={step === 0} className="aria-disabled:opacity-50" onClick={() => go(step - 1)}>
+          <Button variant="outline" size="icon" aria-label="Previous step" aria-disabled={step === 0} className="aria-disabled:opacity-50" onClick={() => go(step - 1)}>
             <ChevronLeft />
           </Button>
-          <p aria-live="polite" aria-atomic="true" className="flex min-h-10 min-w-0 flex-1 items-center justify-center text-center text-sm leading-5 text-balance">
+          <p aria-live="polite" aria-atomic="true" className="flex min-h-10 min-w-0 flex-1 items-center justify-center text-center text-sm font-medium leading-5 text-balance">
             Step {step + 1} of {steps.length} · {review.elements.find((e) => e.id === steps[step])?.label}
           </p>
-          <Button variant="ghost" size="icon" aria-label="Next step" aria-disabled={step === steps.length - 1} className="aria-disabled:opacity-50" onClick={() => go(step + 1)}>
+          <Button variant="outline" size="icon" aria-label="Next step" aria-disabled={step === steps.length - 1} className="aria-disabled:opacity-50" onClick={() => go(step + 1)}>
             <ChevronRight />
           </Button>
         </div>

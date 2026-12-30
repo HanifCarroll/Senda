@@ -119,6 +119,12 @@ try {
   }
   await p.setViewportSize({ width: 1440, height: 1000 });
   console.log("Homepage task labels, icons and number badges have clear spacing on desktop and mobile");
+  // Clicking a numbered step in the hero Finance diagram highlights its matching quote phrase.
+  const heroDiagram = p.locator('svg[aria-label^="Finance subprocess:"]').first();
+  await heroDiagram.locator("g", { hasText: "Receive" }).first().click();
+  assert.equal(await p.locator("mark", { hasText: "wait until we can identify the received payment" }).getAttribute("aria-pressed"), "true");
+  await heroDiagram.locator("g", { hasText: "Record financial" }).first().click();
+  assert.equal(await p.locator("mark", { hasText: "record financial clearance" }).getAttribute("aria-pressed"), "true");
   // The evidence section's live example: selecting a step shows its evidence on the page.
   const demo = p.locator('[data-capture="evidence"]');
   await demo.scrollIntoViewIfNeeded();
@@ -126,6 +132,10 @@ try {
   const demoPassage = demo.locator(".evidence-card blockquote p").first();
   assert.equal(await demoTitle.innerText(), "Check handover pack");
   assert.match(await demoPassage.innerText(), /^My case starts when Sales gives me/);
+  assert.ok(await demo.getByRole("button", { name: "Fit view", exact: true }).isVisible());
+  assert.equal(await demo.locator('g[data-id="Brightline"]').getAttribute("role"), null, "Pool container is not selectable in the home demo");
+  await demo.locator('g[data-id="Brightline"] > rect').first().click({ position: { x: 8, y: 8 }, force: true });
+  assert.equal(await demoTitle.innerText(), "Check handover pack", "Tapping the pool background keeps the active step selected");
   await demo.getByRole("button", { name: "Coordinate readiness", exact: true }).click();
   assert.equal(await demoTitle.innerText(), "Coordinate readiness");
   assert.match(await demoPassage.innerText(), /^I tell Finance and Delivery/, "Another step shows its own passage");
@@ -511,6 +521,26 @@ try {
   await requestPage.screenshot({ path: artifacts + "/cf-agent-chat-review.png" });
   await requestPage.close();
   console.log("Evidence follows the selected step; review has no prompt-copy handoff");
+  const mobileContext = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  const mobileExample = await mobileContext.newPage();
+  await mobileExample.goto(base + "/example");
+  await mobileExample.locator("#diagram-stage svg").waitFor();
+  const initialMobileZoom = Number.parseInt(await mobileExample.getByLabel("Zoom level").innerText(), 10);
+  assert.ok(initialMobileZoom < 100, `Mobile /example auto-fits on load (got ${initialMobileZoom}%)`);
+  await mobileExample.getByRole("combobox", { name: "View", exact: true }).click();
+  await mobileExample.getByRole("option", { name: "Check handover pack", exact: true }).click();
+  await mobileExample.waitForURL(url => url.searchParams.get("view") === "Intake");
+  const subViewZoom = Number.parseInt(await mobileExample.getByLabel("Zoom level").innerText(), 10);
+  assert.ok(subViewZoom < 100, `Mobile /example auto-fits after switching views (got ${subViewZoom}%)`);
+  await mobileExample.getByRole("button", { name: "Check required items", exact: true }).click();
+  const inlinePreview = mobileExample.locator('[data-testid="mobile-evidence-preview"]');
+  await inlinePreview.waitFor();
+  assert.ok(await inlinePreview.getByText("Check required items", { exact: true }).isVisible());
+  assert.ok(await inlinePreview.locator("blockquote p").first().isVisible());
+  await inlinePreview.getByRole("button", { name: "Full evidence", exact: true }).click();
+  await mobileExample.getByRole("heading", { name: "Step evidence", exact: true }).waitFor();
+  await mobileContext.close();
+  console.log("Mobile /example auto-fits diagrams and shows inline step evidence on tap");
 
   // Client recovery checks use a controlled transport; real model persistence is
   // covered by the Worker workflow and separately opted-in provider journey.

@@ -27,7 +27,7 @@ async function controls({ base, createPage, readMail }) {
   const go = (route, pg = p) => pg.goto(base + route);
   const fit = async () => {
     await diagram.waitFor();
-    await b('Fit').click();
+    await b('Fit view').click();
     await p.mouse.move(0, 200);
   };
   const context = p.context();

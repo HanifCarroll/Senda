@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -65,9 +65,20 @@ function useActiveStep() {
     );
     return () => window.clearInterval(timer);
   }, [touched]);
+  const activate = (step: Step) => {
+    setTouched(true);
+    setActive(step);
+  };
   const bind = (step: Step) => ({
-    onMouseEnter: () => (setTouched(true), setActive(step)),
-    onFocus: () => (setTouched(true), setActive(step)),
+    onClick: () => activate(step),
+    onMouseEnter: () => activate(step),
+    onFocus: () => activate(step),
+    onKeyDown: (e: KeyboardEvent) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        activate(step);
+      }
+    },
   });
   return { active, bind };
 }
@@ -99,10 +110,12 @@ function Highlight({
 }) {
   return (
     <mark
+      role="button"
       tabIndex={0}
+      aria-pressed={active}
       {...bind(step)}
       className={cn(
-        "cursor-default rounded-[0.3rem] px-0.5 py-0.5 text-foreground transition-colors outline-none box-decoration-clone focus-visible:ring-2 focus-visible:ring-ring",
+        "cursor-pointer rounded-[0.3rem] px-0.5 py-0.5 text-foreground transition-colors outline-none box-decoration-clone focus-visible:ring-2 focus-visible:ring-ring",
         active ? "bg-[var(--brand-tint)] ring-1 ring-[var(--brand-teal)]/50" : "bg-[var(--brand-tint)]/45",
       )}
     >
@@ -112,7 +125,15 @@ function Highlight({
   );
 }
 
-function Diagram({ layout, active }: { layout: Layout; active: Step | null }) {
+function Diagram({
+  layout,
+  active,
+  onSelect,
+}: {
+  layout: Layout;
+  active: Step | null;
+  onSelect: (step: Step) => void;
+}) {
   const [width, height] = task[layout];
   const wide = layout === "h";
   const arrow = `itm-arrow-${layout}`;
@@ -171,7 +192,13 @@ function Diagram({ layout, active }: { layout: Layout; active: Step | null }) {
             </g>
           );
         return (
-          <g key={i} transform={`translate(${x - width / 2} ${y - height / 2})`}>
+          <g
+            key={i}
+            transform={`translate(${x - width / 2} ${y - height / 2})`}
+            className="cursor-pointer"
+            onClick={() => node.step && onSelect(node.step)}
+            onMouseEnter={() => node.step && onSelect(node.step)}
+          >
             <rect
               width={width}
               height={height}
@@ -244,8 +271,8 @@ export function InterviewToModel() {
       </div>
       <div className="px-3 py-1 sm:px-10 sm:py-10">
         <div className="mx-auto max-w-[848px]">
-          <Diagram layout="h" active={active} />
-          <Diagram layout="m" active={active} />
+          <Diagram layout="h" active={active} onSelect={(step) => bind(step).onClick()} />
+          <Diagram layout="m" active={active} onSelect={(step) => bind(step).onClick()} />
         </div>
       </div>
     </div>

@@ -4,9 +4,9 @@ import { brandAssetVersion, brandLogoWidth, brandLogoHeight } from "../../core/b
 
 export function Brand({ className }: { className?: string }) {
   return productName === "Senda" ? (
-    <img src={`/brand/logo.svg?v=${brandAssetVersion}`} width={brandLogoWidth} height={brandLogoHeight} alt={productName}
+    <img src={`/brand/logo.svg?v=${brandAssetVersion}`} width={brandLogoWidth} height={brandLogoHeight} alt={productName} translate="no"
       className={cn("h-9 w-auto shrink-0", className)} />
-  ) : <span className={cn("font-semibold", className)}>{productName}</span>;
+  ) : <span translate="no" className={cn("font-semibold", className)}>{productName}</span>;
 }
 
 export function BrandMark({ className }: { className?: string }) {

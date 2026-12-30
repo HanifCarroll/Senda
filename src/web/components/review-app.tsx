@@ -11,6 +11,7 @@ import {
   Crosshair,
   Layers,
   ArrowUpRight,
+  FileText,
   Search,
 } from "lucide-react";
 import type {
@@ -614,11 +615,14 @@ export function ReviewApp({
                           />
                           <div className="canvas-help flex items-center justify-between gap-2 border-t px-3 py-2 text-xs text-muted-foreground">
                             <span>
-                              Drag to pan · Select a step, then open Evidence
+                              {mobile
+                                ? "Drag to pan · Tap a step to read its quote"
+                                : "Drag to pan · Select a step, then open Evidence"}
                             </span>
                             {selected && mobile ? (
                               <Button
                                 variant="outline"
+                                size="sm"
                                 onClick={() => setMobileEvidence(true)}
                               >
                                 View evidence
@@ -645,6 +649,51 @@ export function ReviewApp({
                       ) : null}
                     </ResizablePanelGroup>
                   </div>
+                  {selected && mobile ? (() => {
+                    const firstQuote = selected.claims.flatMap((c) => c.evidence)[0];
+                    const firstStatement = selected.claims[0]?.statement;
+                    return (
+                      <Card className="mobile-evidence-preview gap-3 py-4" data-testid="mobile-evidence-preview">
+                        <CardHeader className="gap-1 px-4 py-0">
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <CardDescription>Selected step</CardDescription>
+                              <CardTitle className="text-base">{readableLabel(selected)}</CardTitle>
+                            </div>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setMobileEvidence(true)}
+                            >
+                              Full evidence
+                            </Button>
+                          </div>
+                        </CardHeader>
+                        <CardContent className="flex flex-col gap-2 px-4 py-0">
+                          {firstQuote ? (
+                            <blockquote className="rounded-md border-l-2 border-primary/30 bg-muted/50 p-3 text-sm leading-relaxed">
+                              <p>{firstQuote.quote}</p>
+                              <Button
+                                variant="link"
+                                size="sm"
+                                className="mt-1.5 h-auto max-w-full justify-start whitespace-normal p-0 text-left"
+                                onClick={() => source(firstQuote.sourceId, firstQuote.segmentId)}
+                              >
+                                <FileText data-icon="inline-start" />
+                                {firstQuote.sourceTitle}
+                              </Button>
+                            </blockquote>
+                          ) : firstStatement ? (
+                            <p className="text-sm leading-relaxed text-muted-foreground">{firstStatement}</p>
+                          ) : (
+                            <p className="text-sm text-muted-foreground">
+                              No supporting statement is linked to this element yet.
+                            </p>
+                          )}
+                        </CardContent>
+                      </Card>
+                    );
+                  })() : null}
                   {view.inheritedEventIds.length ? (
                     <div className="context-events flex flex-wrap items-center gap-2">
                       <span className="text-xs text-muted-foreground">
