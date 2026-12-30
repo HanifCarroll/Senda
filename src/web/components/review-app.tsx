@@ -477,7 +477,7 @@ export function ReviewApp({
                       >
                         <Card className="canvas-card min-w-0 gap-0 py-0">
                           <div
-                            className="canvas-toolbar flex flex-wrap items-center justify-between gap-2 border-b p-2"
+                            className="canvas-toolbar flex flex-wrap items-center justify-between gap-1.5 border-b p-1.5 sm:gap-2 sm:p-2"
                             role="toolbar"
                             aria-label="Diagram controls"
                           >
@@ -502,7 +502,7 @@ export function ReviewApp({
                               ) : <span className="text-sm font-medium">Diagram</span>}
                               <Button variant="ghost" size="icon" aria-label="Find a step or message" onClick={() => setSearchOpen(true)}><Search /></Button>
                             </div>
-                            <div className="flex items-center gap-1">
+                            <div className="flex items-center gap-0.5 sm:gap-1">
                               <ZoomControls canvas={canvas} zoom={zoom} />
                               <Tooltip>
                                 <TooltipTrigger asChild>

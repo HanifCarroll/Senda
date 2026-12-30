@@ -60,7 +60,7 @@ function Example() {
           <p className="font-medium">Explore client onboarding</p>
           <p className="text-muted-foreground">Click any step to read the interview quote behind it</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
             size="sm"

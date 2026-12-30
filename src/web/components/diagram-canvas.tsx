@@ -48,13 +48,13 @@ export function ZoomControls({ canvas, zoom }: { canvas: RefObject<CanvasControl
       <Button variant="ghost" size="icon" aria-label="Zoom out" onClick={() => canvas.current?.zoom(1 / 1.2)}>
         <Minus />
       </Button>
-      <Button variant="ghost" aria-label={`${zoom}%, reset zoom to actual size`} title="Reset to actual size" onClick={() => canvas.current?.actual()}>
-        <output className="min-w-10 text-center text-xs tabular-nums" aria-label="Zoom level">{zoom}%</output>
+      <Button variant="ghost" className="px-1.5 sm:px-2.5" aria-label={`${zoom}%, reset zoom to actual size`} title="Reset to actual size" onClick={() => canvas.current?.actual()}>
+        <output className="min-w-8 text-center text-xs tabular-nums sm:min-w-10" aria-label="Zoom level">{zoom}%</output>
       </Button>
       <Button variant="ghost" size="icon" aria-label="Zoom in" onClick={() => canvas.current?.zoom(1.2)}>
         <Plus />
       </Button>
-      <Button variant="outline" onClick={() => canvas.current?.fit()}>
+      <Button variant="outline" className="px-2 text-xs sm:px-2.5 sm:text-sm" onClick={() => canvas.current?.fit()}>
         Fit view
       </Button>
     </>
