@@ -79,10 +79,13 @@ body:has(.focus-mode) .account-header, body:has(.focus-mode) .project-navigation
 .diagram-stage .connection-hit { pointer-events: stroke; stroke: transparent!important; stroke-width: 16; fill: none!important; }
 @media (max-width: 1023px) {
   .diagram-workspace { height: max(430px, calc(100dvh - 300px)); }
-  button[data-size], button[role="combobox"], [data-slot="input"], button[data-slot="tabs-trigger"] { min-height: 44px; }
-  button[data-size^="icon"] { min-width: 44px; }
+  [data-slot="button"][data-size], button[role="combobox"], [data-slot="input"], button[data-slot="tabs-trigger"] { min-height: 44px; }
+  [data-slot="button"][data-size^="icon"] { min-width: 44px; }
   .revision-picker { width: 100%; }
   .canvas-toolbar > div { max-width: 100%; }
   .canvas-toolbar > div:last-child { flex-wrap: wrap; }
   .canvas-help > span { max-width: 60%; }
+}
+@media (max-width: 639px) {
+  .canvas-toolbar [data-slot="button"][data-size^="icon"] { min-width: 38px; }
 }

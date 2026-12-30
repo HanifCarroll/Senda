@@ -525,6 +525,9 @@ try {
   const mobileExample = await mobileContext.newPage();
   await mobileExample.goto(base + "/example");
   await mobileExample.locator("#diagram-stage svg").waitFor();
+  const draftBtnBox = await mobileExample.getByRole("button", { name: "See first draft", exact: true }).boundingBox();
+  const ctaLinkBox = await mobileExample.getByRole("link", { name: "Map your own interview free", exact: true }).boundingBox();
+  assert.ok(Math.abs(draftBtnBox.height - ctaLinkBox.height) <= 1, `Example banner buttons match height (${draftBtnBox.height}px vs ${ctaLinkBox.height}px)`);
   const initialMobileZoom = Number.parseInt(await mobileExample.getByLabel("Zoom level").innerText(), 10);
   assert.ok(initialMobileZoom < 100, `Mobile /example auto-fits on load (got ${initialMobileZoom}%)`);
   await mobileExample.getByRole("combobox", { name: "View", exact: true }).click();
@@ -535,6 +538,8 @@ try {
   await mobileExample.getByRole("button", { name: "Check required items", exact: true }).click();
   const inlinePreview = mobileExample.locator('[data-testid="mobile-evidence-preview"]');
   await inlinePreview.waitFor();
+  const toolbarButtonTops = await mobileExample.locator(".canvas-toolbar > div:last-child [data-slot=\"button\"]").evaluateAll(els => els.map(el => Math.round(el.getBoundingClientRect().top)));
+  assert.ok(Math.max(...toolbarButtonTops) - Math.min(...toolbarButtonTops) <= 2, `Mobile toolbar controls stay on one row (tops: ${toolbarButtonTops})`);
   assert.ok(await inlinePreview.getByText("Check required items", { exact: true }).isVisible());
   assert.ok(await inlinePreview.locator("blockquote p").first().isVisible());
   await inlinePreview.getByRole("button", { name: "Full evidence", exact: true }).click();
